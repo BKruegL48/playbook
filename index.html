@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Youth Pass Playbook Builder</title><meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cellipse cx='8' cy='8' rx='7' ry='4.5' fill='%238a4b1f'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1b1d1f;background:#f1f2ee;font-size:15px;line-height:1.45}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ddd;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.brand{font-weight:700;font-size:17px;margin-right:auto}
+.nav{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.nav a{color:#1f5fd6;text-decoration:none}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:16px;margin:0 0 14px;scroll-margin-top:120px}
+.card h2{margin:0 0 6px;font-size:19px}h3{margin:6px 0 8px;font-size:16px}h4{margin:0 0 6px;font-size:15px}
+.note{background:#eef4ff;border-color:#c9d9f6}
+.muted{color:#666}.small{font-size:12.5px;margin:4px 0}
+.row{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.wrap{flex-wrap:wrap}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+button,.btn{font:inherit;font-size:14px;padding:9px 13px;min-height:40px;border-radius:9px;border:1px solid #c8c8c8;background:#fff;color:#1b1d1f;cursor:pointer;display:inline-flex;align-items:center}
+button:disabled{opacity:.45;cursor:default}button.primary{background:#1f5fd6;border-color:#1f5fd6;color:#fff}
+button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #c8c8c8;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;min-height:36px;padding:6px 12px;border-right:1px solid #e3e3e3}.seg button:last-child{border-right:0}
+.seg button.on{background:#1b1d1f;color:#fff}.seg.big button{min-height:40px;font-weight:600}.seg.sm button{min-height:32px;padding:4px 9px;font-size:13px}
+.fld{display:flex;flex-direction:column;font-size:12.5px;color:#555;gap:3px;min-width:0}.fld.full{width:100%;margin:8px 0}.fld.grow{flex:1 1 240px}
+select,input,textarea{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #c8c8c8;border-radius:9px;background:#fff;color:#1b1d1f;max-width:100%;min-height:40px}
+textarea{resize:vertical}.chk{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0}
+.chk input{min-height:0;width:18px;height:18px}
+.field{width:100%;height:auto;display:block;margin:6px 0}.tap{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.props{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px}.props dt{color:#666}.props dd{margin:0}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:600}.lv-e{background:#e2f4e6;color:#1d6b33}.lv-m{background:#eee;color:#444}.lv-h{background:#fdecd7;color:#8a4b00}
+.cue{background:#f5f5f2;border:1px solid #e2e2dc;border-radius:10px;padding:10px 12px;margin:10px 0}
+.editor{display:flex;flex-direction:column;gap:8px}.erow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.erow .fld{flex:1 1 180px}
+.msg{background:#e9f7ec;border:1px solid #bfe3c8;border-radius:9px;padding:8px 10px;font-size:13.5px}
+.saved{font-size:13px;padding:5px 10px;border-radius:99px}.saved.ok{background:#e2f4e6;color:#1d6b33}.saved.bad{background:#fdecd7;color:#8a4b00}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:10px}
+.pcard{border:1px solid #ddd;border-radius:12px;padding:10px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eee;vertical-align:top}th{color:#666;font-weight:600}
+#print-area{display:none}
+@media print{
+ @page{size:letter;margin:.4in}
+ body{background:#fff}#app{display:none}#print-area{display:block}
+ .ppage{break-after:page;page-break-after:always}.phead{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:8px;font-size:16px}
+ .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pc{border:1px solid #999;border-radius:6px;padding:6px;break-inside:avoid;font-size:12px}
+ .pc .field{margin:4px 0}
+}
+@media(max-width:700px){.top{position:static}.brand{flex-basis:100%}main{padding:8px}.card{padding:12px}}
+</style></head><body><div id="app"></div><div id="print-area"></div>
+<script>
+"use strict";
+const o=(role,r)=>({role,r});
+const P=(id,x,y)=>({id,x,y});
+// ---------------- TACKLE ----------------
+const T_RT={
+hitch:["Hitch (5)",[[0,5.5],[-0.7,4.5]]],go:["Go",[[0,24]]],fade:["Fade",[[1.5,6],[3,24]]],seam:["Seam",[[0,24]]],
+slant:["Slant",[[0,2],[-6,8]]],slant2:["Slant (flatter)",[[0,1.5],[-8,5]]],flat:["Flat",[[2,1],[8,2.5]]],
+comeback:["Comeback (12)",[[0,12],[2.5,10]]],out5:["Out (5)",[[0,5],[6,5]]],sail:["Out (10)",[[0,8],[3,10.5],[9,11]]],
+corner:["Corner (10)",[[0,9],[7,15]]],post:["Post",[[0,10],[-7,21]]],skinny:["Skinny post",[[0,6],[-3,20]]],
+curl:["Curl (10)",[[0,10],[-1.2,8.5]]],dig:["Dig (10)",[[0,10],[-12,10]]],dig12:["Dig (12)",[[0,12],[-12,12]]],
+in5:["In (5)",[[0,5],[-10,5]]],drag:["Drag (2)",[[-1.5,2],[-22,2.5]]],drag5:["Drag (5)",[[-1.5,5],[-22,5.5]]],
+stick:["Stick (6)",[[0,6],[1,5.5]]],sit:["Sit (5)",[[-1.5,4.5],[-2.5,5]]],snag:["Snag (5)",[[-3,4.5],[-4,5]]],
+wheel:["Wheel",[[3,1],[6,3],[7,8],[7,22]]],swfade:["Fade (switch)",[[2.5,3],[8,8],[9,22]]],bflat:["Flat",[[2,0.5],[7,2]]],
+rbFlat:["Flat",[[3,-3],[9,0.5],[15,2]]],rbSwing:["Swing",[[5,-4],[11,-2.5],[15,0]]],rbWheel:["Wheel",[[5,-3],[12,0],[15,4],[16,20]]],
+rbCheck:["Check-down",[[2,-2],[3,4]]],rbAngle:["Angle",[[3,-3],[6,1],[2,6]]]};
+const T_REC=[["none","Block / stay in"],["flat","1 · Flat"],["slant","2 · Slant"],["comeback","3 · Comeback"],["curl","4 · Curl"],["out5","5 · Out"],["dig","6 · In / Dig"],["corner","7 · Corner"],["post","8 · Post"],["go","9 · Go"],["hitch","0 · Hitch"],["fade","Fade"],["seam","Seam"],["wheel","Wheel"],["drag","Drag / shallow (2)"],["drag5","Drag (5)"],["in5","In (5)"],["stick","Stick (6)"],["sit","Sit (5)"],["snag","Snag (5)"],["skinny","Skinny post"],["sail","Out (10) / sail"],["dig12","Dig (12)"],["slant2","Slant (flatter)"],["swfade","Fade (switch release)"],["bflat","Flat (from bunch)"]];
+const T_BACK=[["none","Block / stay in"],["rbFlat","Flat"],["rbSwing","Swing"],["rbAngle","Angle"],["rbCheck","Check-down"],["rbWheel","Wheel"]];
+const T_FORMS=[
+{key:"pro",name:"Pro I (I-Formation)",short:"Pro I",look:"Under center, FB and TB stacked, TE right",good:"Play-action off your run game. The TE and RB are your short passing options.",players:[P("X",-20,-0.7),P("Y",6.6,-0.7),P("Z",17,-2),P("Q",0,-2.8),P("F",0,-5.2),P("T",0,-7.6)],strong:["Z","Y"],weak:["X"],backs:["F","T"]},
+{key:"twins",name:"I-Twins",short:"Twins",look:"Under center, two backs, two WRs right, TE left",good:"Two-receiver combos (Smash, Slant-Flat, Go-Out) while still looking like a run team.",players:[P("Y",-6.6,-0.7),P("H",13,-2),P("Z",20,-0.7),P("Q",0,-2.8),P("F",0,-5.2),P("T",0,-7.6)],strong:["Z","H"],weak:["Y"],backs:["F","T"]},
+{key:"doubles",name:"Doubles (2x2 Spread)",short:"Doubles",look:"Shotgun, RB beside QB, two receivers each side",good:"Any 2-man concept to either side. Spreads the defense so routes are easy for the QB to see.",players:[P("X",-20,-0.7),P("H",-12,-2),P("Y",12,-2),P("Z",20,-0.7),P("Q",0,-5),P("R",-2.4,-5)],strong:["Z","Y"],weak:["X","H"],backs:["R"]},
+{key:"trips",name:"Trips (3x1)",short:"Trips",look:"Shotgun, three receivers right, one left, RB beside QB",good:"3-man concepts (Stick, Flood, Snag, Spacing). Forces the defense to shift.",players:[P("X",-20,-0.7),P("Y",8,-2),P("H",14,-2),P("Z",20,-0.7),P("Q",0,-5),P("R",-2.4,-5)],strong:["Z","H","Y"],weak:["X"],backs:["R"]},
+{key:"bunch",name:"Trips Bunch",short:"Bunch",look:"Shotgun, three receivers in a tight triangle right",good:"Beating man coverage. Receivers release off each other, so defenders get caught in traffic.",players:[P("X",-20,-0.7),P("H",7.6,-2.4),P("Y",10,-0.7),P("Z",12.4,-2.4),P("Q",0,-5),P("R",-2.4,-5)],strong:["Z","Y","H"],weak:["X"],backs:["R"]},
+{key:"empty",name:"Empty (3x2)",short:"Empty",look:"Shotgun, no running back, five receivers out",good:"Most receivers and quick throws. No RB to block, so the ball has to come out fast.",players:[P("X",-20,-0.7),P("H",-12,-2),P("F",8,-2),P("Y",14,-2),P("Z",20,-0.7),P("Q",0,-5)],strong:["Z","Y","F"],weak:["X","H"],backs:[]}];
+const T_CONCEPTS=[
+{key:"slantflat",name:"Slant-Flat",men:2,diff:"Easy",base:"doubles",vs:"Cover 3, zone",beats:"Cover 3 and most zones; man too if the slant wins inside.",read:["Before the snap, find the flat defender (outside linebacker on that side).","If he runs out with the flat, throw the slant behind him.","If he sinks under the slant, throw the flat."],why:"Both throws are short and quick, so a young QB does not need a big arm. One defender, one decision.",cue:"Slant: three hard steps, then cut in front of the defender. Flat: get to the numbers and get your eyes back to the QB fast.",slots:[[o("S1","slant")],[o("S2","flat"),o("RB","rbFlat")]]},
+{key:"smash",name:"Smash",men:2,diff:"Medium",base:"doubles",vs:"Cover 2",beats:"Cover 2 (the corner sits low and the safety stays deep).",read:["Watch the cornerback on that side.","If he sinks with the corner route, throw the hitch.","If he sits on the hitch, throw the corner over him."],why:"Teaches the QB to read one player. The hitch is a safe completion whenever the corner bails; the corner throw needs a little more arm.",cue:"Hitch: sell the go, stop at 5, turn to the QB. Corner: push to 10, then break to the back pylon.",slots:[[o("S1","hitch")],[o("S2","corner")]]},
+{key:"hitchseam",name:"Hitch-Seam",men:2,diff:"Easy",base:"doubles",vs:"Cover 3, soft corners",beats:"Cover 3 and soft corners; the seam splits the linebackers.",read:["Look at the hitch first. If the corner is 7+ yards off, throw it right away.","If the corner squats, the seam should be open over the linebacker.","Nobody open? Tuck it and run."],why:"Two straight-line routes that are very easy to learn. A great first pass play.",cue:"Hitch: sell the go for 3 steps, stop on a dime at 5. Seam: run straight up the hash, look for the ball after 8 yards.",slots:[[o("S1","hitch")],[o("S2","seam")]]},
+{key:"goout",name:"Go-Out",men:2,diff:"Easy",base:"twins",vs:"Cover 3, man",beats:"Cover 3 and man coverage.",read:["The outside go takes the corner deep.","Throw the quick out to the slot as soon as he turns his head.","If the corner stays short, take the go."],why:"The go clears space, so the out is open a lot. It is a sideline throw, so run it to the near side or with a stronger-armed QB.",cue:"Out: 5 steps, plant on the outside foot, snap your head and hands around. Go: run like you get the ball every time.",slots:[[o("S1","go")],[o("S2","out5")]]},
+{key:"dblslant",name:"Double Slants",men:2,diff:"Easy",base:"doubles",vs:"Man, Cover 3",beats:"Man coverage and Cover 3.",read:["Read the inside slant first; it opens quickest.","If a linebacker jumps it, throw the outside slant behind him.","Ball comes out on the QB's 3rd step."],why:"Both players run the same route, so there is one thing to teach. Quick, short and hard for 11U defenses to stop.",cue:"Inside guy runs flatter, outside guy steeper, so you never run into each other. Catch with your hands and go.",slots:[[o("S1","slant")],[o("S2","slant2")]]},
+{key:"curlflat",name:"Curl-Flat",men:2,diff:"Easy",base:"pro",vs:"Cover 3, zone",beats:"Cover 3 and most zones.",read:["Watch the flat defender.","If he goes out with the flat, throw the curl behind him.","If he drops under the curl, throw the flat."],why:"Same read as Slant-Flat, just deeper. The curl is a sit-down route, so kids find the open spot easily.",cue:"Curl: push to 10, stop, come back toward the QB to 8. Flat: get outside fast and turn around.",slots:[[o("S1","curl")],[o("S2","flat"),o("RB","rbFlat")]]},
+{key:"drive",name:"Drive (Drag-Dig)",men:2,diff:"Medium",base:"doubles",vs:"Man, linebackers",beats:"Man coverage, and zones where the linebacker chases the drag.",read:["Watch the middle linebacker.","If he comes up for the drag, throw the dig behind him.","If he drops, hit the drag and let him run."],why:"Crossing routes run right into the QB's view, which makes them easy to see. The drag is a safe throw.",cue:"Drag: stay shallow at 2 yards and run under the linebackers. Dig: 10 yards, plant hard, run flat across.",slots:[[o("S1","dig")],[o("S2","drag")]]},
+{key:"switch",name:"Switch",men:2,diff:"Medium",base:"twins",vs:"Man, Cover 2",beats:"Man coverage (the crossing release confuses defenders) and Cover 2.",read:["Outside guy goes inside, slot goes outside: the routes swap at the line.","Throw the fade if a defender gets caught in the switch.","Otherwise throw the skinny post between defenders."],why:"The cross at the line makes man defenders bump into each other, a legal way to get kids open. Needs timing so receivers do not collide.",cue:"Outside receiver releases first, slot goes behind him. Then both run full speed.",slots:[[o("S1","skinny")],[o("S2","swfade")]]},
+{key:"postwheel",name:"Post-Wheel",men:2,diff:"Hard",base:"doubles",vs:"Man, Cover 3",beats:"Man coverage and Cover 3 (the wheel beats the linebacker).",read:["The post pulls the corner and safety inside.","Look for the wheel up the sideline once it turns upfield.","If the wheel is covered, the post may be open in the middle."],why:"A big-play call, but it needs time to block and a QB who can throw 20+ yards. Save it for a strong arm.",cue:"Wheel: run to the flat, then turn up the sideline and look over your inside shoulder.",slots:[[o("S1","post")],[o("S2","wheel"),o("RB","rbWheel")]]},
+{key:"dagger",name:"Dagger",men:2,diff:"Hard",base:"doubles",vs:"Cover 3, Cover 2",beats:"Cover 3 and Cover 2.",read:["The seam goes deep first to pull the safety.","Throw the dig once it clears the linebackers.","Check down to the RB if it is not there."],why:"Strong concept, but the dig is a 12-yard throw over linebackers. Works best with an older or stronger QB.",cue:"Seam: you are the clear-out, so run fast and straight. Dig: get to 12, break flat.",slots:[[o("S1","dig12")],[o("S2","seam")]]},
+{key:"stick",name:"Stick",men:3,diff:"Easy",base:"trips",vs:"Cover 3, zone",beats:"Cover 3 and most zones.",read:["Watch the flat defender.","If he goes with the flat, throw the stick.","If he stays on the stick, throw the flat."],why:"Short, fast, and the QB reads one guy. A great 3rd-and-short call.",cue:"Stick: 6 yards, turn to face the QB and sit in the open space (vs man, keep running outside). Go: a real go, clear the deep defender.",slots:[[o("S1","go")],[o("S2","stick")],[o("S3","flat"),o("RB","rbFlat")]]},
+{key:"spacing",name:"Spacing",men:3,diff:"Easy",base:"trips",vs:"Zone",beats:"Zones, especially the underneath defenders in Cover 3 and Cover 2.",read:["Pick the triangle on one side: hitch, sit and flat.","Throw to whichever is open first.","Ball out on the 3rd step."],why:"Every route is short and sits down, so receivers just find the hole. Easy throws and easy catches.",cue:"Everyone settles at 5 yards with space between them. Spread out, face the QB, show your numbers.",slots:[[o("S1","hitch")],[o("S2","sit")],[o("S3","flat"),o("RB","rbFlat")]]},
+{key:"curlflatseam",name:"Curl-Flat-Seam",men:3,diff:"Easy",base:"trips",vs:"Cover 3",beats:"Cover 3.",read:["Watch the outside linebacker.","If he widens to the flat, throw the curl.","If he drops under the curl, throw the flat.","The seam is the bonus shot if the safety bites."],why:"Curl-Flat with a third option. The seam keeps the safety honest so the curl has room.",cue:"Curl: push to 10, come back to 8. Seam: straight up the hash. Flat: get width fast.",slots:[[o("S1","curl")],[o("S2","seam")],[o("S3","flat"),o("RB","rbFlat")]]},
+{key:"flood",name:"Flood (Sail)",men:3,diff:"Medium",base:"trips",vs:"Cover 3, zone",beats:"Cover 3 and other zones.",read:["Three levels on one side: deep, middle, short.","If the corner runs with the go, throw the out at 10.","If the out is covered, dump it to the flat."],why:"The defense runs out of players on that side. A roll-out toward the flood shortens the throws for a young QB.",cue:"Go: take the corner deep. Out: push to 8, bend to 10 and break toward the sideline. Flat: get there fast and turn around.",slots:[[o("S1","go")],[o("S2","sail")],[o("S3","flat"),o("RB","rbFlat")]]},
+{key:"snag",name:"Snag",men:3,diff:"Medium",base:"trips",vs:"Zone, man",beats:"Cover 3 and Cover 2; man too, since the snag works off the corner route.",read:["Throw the corner if the corner defender stays low.","If the corner is covered, hit the snag sitting in the hole.","If both are covered or there is pressure, dump it to the flat."],why:"A triangle read with a safe throw built in. A good next step once Spacing and Stick are learned.",cue:"Snag: release inside, settle at 5 in the open window. Corner: push 9 then bend to the pylon.",slots:[[o("S1","snag")],[o("S2","corner")],[o("S3","flat"),o("RB","rbFlat")]]},
+{key:"levels",name:"Levels",men:3,diff:"Medium",base:"trips",vs:"Zone, man",beats:"Zones where linebackers drop unevenly, and man.",read:["Watch the middle linebacker.","If he comes up for the 5-yard in, throw the dig behind him.","If he drops, throw the in.","Last: the seam or the RB check-down."],why:"Both main routes break the same way, so the QB looks down one lane. Teaches reading a linebacker.",cue:"In: 5 yards, flat across. Dig: 10 yards, flat across. Stay in your lanes, one high and one low.",slots:[[o("S1","dig")],[o("S2","in5")],[o("S3","seam"),o("RB","rbCheck")]]},
+{key:"mesh",name:"Mesh",men:3,diff:"Medium",base:"doubles",vs:"Man",beats:"Man coverage (defenders get caught in traffic).",read:["Two receivers cross at 2 and 5 yards.","Throw to the crosser running away from his defender.","If both are covered, swing it to the RB."],why:"Most 11U defenses play man, and Mesh beats it. Keep the crossers 3 yards apart so nobody collides.",cue:"Low guy at 2 yards, high guy at 5. Pass close to each other, never stop running, catch on the move.",slots:[[o("S2","drag"),o("S1","drag")],[o("W2","drag5"),o("W1","drag5")],[o("RB","rbSwing"),o("S1","corner")]]},
+{key:"bunchcfd",name:"Bunch Corner-Flat-Drive",men:3,diff:"Medium",base:"bunch",only:["bunch"],vs:"Man, Cover 3",beats:"Man coverage (the bunch creates natural traffic) and Cover 3.",read:["Corner first if the deep defender stays inside.","Then the flat, often open vs man as defenders bump in the bunch.","Then the drive coming across the middle."],why:"Bunch spacing makes it hard to cover man-to-man, so kids get open without beating anyone one-on-one.",cue:"Everyone leaves on the snap together: point man to the corner, outside man to the flat, inside man under and across.",slots:[[o("S2","corner")],[o("S1","bflat")],[o("S3","drag5")]]},
+{key:"verts",name:"Three Verticals",men:3,diff:"Hard",base:"doubles",vs:"Cover 3, man",beats:"Cover 3 when the seam splits the middle safety; man coverage.",read:["Watch the middle safety.","Whichever side he goes to, throw to the other.","Throw it early and let your receiver run under it."],why:"Deep balls are tough for 11U arms, but one shot a game (off play-action) keeps the safeties back.",cue:"Fades: release outside and stay 5 yards from the sideline. Seam: straight up the hash, look for the ball at 12.",slots:[[o("S1","fade")],[o("S2","seam")],[o("W1","fade")]]}];
+const T_TREE=[
+{n:"1",name:"Flat",depth:"1–3 yds",cue:"Get width fast, eyes back to the QB by the numbers.",pts:[[2,1],[7,2]]},
+{n:"2",name:"Slant",depth:"3 steps, then 45° in",cue:"Three hard steps, cut in front of the defender.",pts:[[0,2],[-6,8]]},
+{n:"3",name:"Comeback",depth:"12, back to 10",cue:"Sell the go, stop, come back toward the sideline.",pts:[[0,12],[2.5,10]]},
+{n:"4",name:"Curl",depth:"10, back to 8",cue:"Stop, turn inside, come back to the ball.",pts:[[0,10],[-1.2,8.3]]},
+{n:"5",name:"Out",depth:"5–6 yds",cue:"Plant on the outside foot, snap the head around.",pts:[[0,6],[7,6]]},
+{n:"6",name:"In / Dig",depth:"8–10 yds",cue:"Plant hard, run flat across, do not drift up.",pts:[[0,9],[-9,9]]},
+{n:"7",name:"Corner",depth:"Break at 9–10",cue:"Push straight, then bend to the back pylon.",pts:[[0,10],[7,17]]},
+{n:"8",name:"Post",depth:"Break at 10",cue:"Push straight, then aim for the goalpost.",pts:[[0,10],[-6,20]]},
+{n:"9",name:"Go / Fade",depth:"All the way",cue:"Full speed, look over the inside shoulder.",pts:[[0,24]]},
+{n:"0",name:"Hitch",depth:"5, back to 4",cue:"Sell the go, stop on a dime, turn to the QB.",pts:[[0,5],[-0.7,4]]}];
+
+// ---------------- FLAG ----------------
+const F_RT={
+hitch:["Hitch (4)",[[0,4.5],[-0.6,3.6]]],go:["Go",[[0,16]]],fade:["Fade",[[1,4],[2,16]]],seam:["Seam",[[0,16]]],
+slant:["Slant",[[0,1.5],[-4,6]]],slant2:["Slant (flatter)",[[0,1],[-5.5,4]]],flat:["Flat",[[1.5,0.8],[5.5,2]]],
+comeback:["Comeback (9)",[[0,9],[1.8,7.5]]],out5:["Out (4)",[[0,4],[4.5,4]]],sail:["Out (8)",[[0,6],[2.5,8],[6,8.5]]],
+corner:["Corner (6)",[[0,6],[5,11]]],post:["Post",[[0,7],[-5,15]]],skinny:["Skinny post",[[0,4],[-2,15]]],
+curl:["Curl (7)",[[0,7],[-1,6]]],dig:["Dig (7)",[[0,7],[-9,7]]],dig9:["Dig (9)",[[0,9],[-9,9]]],in5:["In (4)",[[0,4],[-7,4]]],
+drag:["Drag (2)",[[-1,1.5],[-16,2]]],drag5:["Drag (4)",[[-1,4],[-16,4.5]]],stick:["Stick (5)",[[0,4.5],[0.8,4]]],
+sit:["Sit (4)",[[-1,3.5],[-2,4]]],snag:["Snag (4)",[[-2,3.5],[-3,4]]],wheel:["Wheel",[[2,0.8],[4,2.5],[5,6],[5,15]]],
+swfade:["Fade (switch)",[[2,2],[5,6],[6,15]]],bflat:["Flat",[[1.5,0.5],[5,1.8]]],
+rbFlat:["Flat",[[2,-2.5],[6,0.3],[10,1.8]]],rbSwing:["Swing",[[3,-3.5],[7,-2.5],[10,-0.5]]],rbWheel:["Wheel",[[3,-2.5],[8,0],[10,3],[11,15]]],
+rbCheck:["Check-down",[[1.5,-1.5],[2.5,3]]],rbAngle:["Angle",[[2,-2.5],[4.5,1],[1,5]]],
+cSit:["Check / sit (3)",[[0,3.2],[0.6,2.6]]],cFlat:["Flat",[[1.5,1],[9,2.5]]],cDrag:["Drag (2)",[[1,1.5],[11,2.2]]],
+cDrag4:["Drag (4)",[[1,4],[11,4.5]]],cDragW:["Drag away (4)",[[-1,4],[-11,4.5]]],cOut:["Out (4)",[[0,4],[8,4]]],
+cCorner:["Corner (6)",[[1,5],[6,11]]],cSeam:["Seam",[[0,15]]]};
+const F_REC=T_REC.filter(x=>x[0]!=="none").map(x=>x[0]==="dig12"?["dig9","Dig (9)"]:x).map(x=>{const n=F_RT[x[0]];return [x[0],x[1].replace(/\(\d+\)/,m=>n&&/\(\d+\)/.test(n[0])?n[0].match(/\(\d+\)/)[0]:m)];});
+const F_BACK=[["rbCheck","Check-down"],["rbFlat","Flat"],["rbSwing","Swing"],["rbAngle","Angle"],["rbWheel","Wheel"]];
+const F_CENTER=[["cSit","Check / sit (3)"],["cFlat","Flat"],["cDrag","Drag (2)"],["cDrag4","Drag (4)"],["cDragW","Drag away (4)"],["cOut","Out (4)"],["cCorner","Corner (6)"],["cSeam","Seam"]];
+const C0=P("C",0,-0.5),Q0=P("Q",0,-4);
+const F_FORMS=[
+{key:"twins",name:"Twins (2x1)",short:"Twins",look:"QB in the gun, two receivers right, one left, center snaps and releases",good:"Every 2-man concept to the twins side, with a backside receiver and the center as outlets.",players:[C0,Q0,P("X",-11,-0.5),P("H",6,-1.2),P("Z",11,-0.5)],strong:["Z","H"],weak:["X"],backs:[]},
+{key:"trips",name:"Trips (3x1)",short:"Trips",look:"QB in the gun, three receivers right, center is the lone man to the left",good:"3-man concepts (Stick, Flood, Snag, Spacing). Overloads one side of a 5-man defense.",players:[C0,Q0,P("Y",4,-1.2),P("H",8,-1.2),P("Z",12,-0.5)],strong:["Z","H","Y"],weak:[],backs:[]},
+{key:"spread",name:"Spread + RB (1x1)",short:"Spread",look:"One receiver each side, RB beside the QB",good:"A balanced look. The RB and center give quick outlets against a fast rush.",players:[C0,Q0,P("X",-11,-0.5),P("Z",11,-0.5),P("R",-2.2,-4)],strong:["Z"],weak:["X"],backs:["R"]},
+{key:"twinsrb",name:"Twins + RB",short:"Twins RB",look:"Two receivers right, RB beside the QB, nobody wide left",good:"2-man combos with the RB releasing to the flat. Handoff and reverse looks too.",players:[C0,Q0,P("H",6,-1.2),P("Z",11,-0.5),P("R",-2.2,-4)],strong:["Z","H"],weak:[],backs:["R"]},
+{key:"bunch",name:"Bunch Right",short:"Bunch",look:"Three receivers in a tight triangle right",good:"Beating man coverage. Receivers release at different angles so defenders have to fight through traffic.",players:[C0,Q0,P("H",5,-1.8),P("Y",7,-0.5),P("Z",9,-1.8)],strong:["Z","Y","H"],weak:[],backs:[]},
+{key:"stack",name:"Stack (2x1)",short:"Stack",look:"Two receivers lined up one behind the other right, one left",good:"Hard to press or jam. Great for Smash, Switch and Slant-Flat.",players:[C0,Q0,P("X",-11,-0.5),P("Z",10,-0.5),P("H",10,-2.2)],strong:["Z","H"],weak:["X"],backs:[]}];
+const FLAT3=[o("S3","flat"),o("RB","rbFlat"),o("C","cFlat")];
+const F_CONCEPTS=[
+{key:"slantflat",name:"Slant-Flat",men:2,diff:"Easy",base:"twins",vs:"Zone, man",beats:"Zone (high-low on the flat defender) and man if the slant wins inside.",read:["Find the defender closest to the flat.","If he runs out with the flat, throw the slant behind him.","If he sinks under the slant, throw the flat."],why:"Both throws are short and come out fast, well inside the 7-second clock. One defender, one decision.",cue:"Slant: two hard steps, then cut in front of your defender. Flat: get width fast and turn your eyes back.",slots:[[o("S1","slant")],[o("S2","flat"),o("RB","rbFlat"),o("C","cFlat")]]},
+{key:"smash",name:"Smash",men:2,diff:"Medium",base:"stack",vs:"Cover 2, zone",beats:"Two-deep zone: the corner can't cover the hitch and the corner route at once.",read:["Watch the outside defender on that side.","If he drops with the corner route, throw the hitch.","If he jumps the hitch, throw the corner over him."],why:"Teaches reading one defender. The hitch is a safe completion when the defender backs up.",cue:"Hitch: sell the go, stop at 4, turn to the QB. Corner: push to 6, then break for the back pylon.",slots:[[o("S1","hitch")],[o("S2","corner"),o("C","cCorner")]]},
+{key:"hitchseam",name:"Hitch-Seam",men:2,diff:"Easy",base:"twins",vs:"Zone, soft coverage",beats:"Soft zone and defenders playing far off.",read:["Hitch first: if his defender is way off, throw it right away.","If the defender squats on the hitch, the seam is open behind.","Nobody open? Hit the center on his check route."],why:"Two straight-line routes. The easiest first pass play to install.",cue:"Hitch: sell the go for 3 steps, stop on a dime at 4. Seam: straight up the field, look for the ball after 6.",slots:[[o("S1","hitch")],[o("S2","seam"),o("C","cSeam")]]},
+{key:"goout",name:"Go-Out",men:2,diff:"Easy",base:"twins",vs:"Zone, man",beats:"Zone and man: the go clears the deep defender.",read:["Outside go runs the deep defender off.","Throw the quick out as soon as the receiver turns.","If the deep defender stays short, take the go."],why:"The go clears space, so the out is open a lot. Short, quick throw.",cue:"Out: 4 steps, plant on the outside foot, snap your head around. Go: run like you get the ball every time.",slots:[[o("S1","go")],[o("S2","out5"),o("C","cOut")]]},
+{key:"dblslant",name:"Double Slants",men:2,diff:"Easy",base:"twins",vs:"Man, zone",beats:"Man coverage and most zones.",read:["Read the inside slant first; it opens quickest.","If a defender jumps it, throw the outside slant behind him.","Ball out on the QB's 3rd step."],why:"Same route for both players. Fast and hard to stop before the rusher gets there.",cue:"Inside guy runs flatter, outside guy steeper so you never run into each other.",slots:[[o("S1","slant")],[o("S2","slant2"),o("W1","slant")]]},
+{key:"curlflat",name:"Curl-Flat",men:2,diff:"Easy",base:"twins",vs:"Zone",beats:"Zone coverage.",read:["Watch the flat defender.","If he goes with the flat, throw the curl behind him.","If he drops under the curl, throw the flat."],why:"Same read as Slant-Flat, a bit deeper. Kids find the open spot easily on a curl.",cue:"Curl: push to 7, stop, come back toward the QB. Flat: get outside fast and turn around.",slots:[[o("S1","curl")],[o("S2","flat"),o("RB","rbFlat"),o("C","cFlat")]]},
+{key:"drive",name:"Drive (Drag-Dig)",men:2,diff:"Medium",base:"twins",vs:"Man, zone",beats:"Man, and zones where the middle defender chases the drag.",read:["Watch the defender in the middle.","If he comes up for the drag, throw the dig behind him.","If he drops, hit the drag and let him run."],why:"Crossing routes run right into the QB's view. The drag is a safe, quick throw.",cue:"Drag: stay shallow at 2 yards. Dig: 7 yards, plant hard, run flat across.",slots:[[o("S1","dig")],[o("S2","drag"),o("W1","drag"),o("C","cDrag")]]},
+{key:"switch",name:"Switch",men:2,diff:"Medium",base:"stack",vs:"Man",beats:"Man coverage: the swapped releases confuse defenders.",read:["Outside guy goes inside, inside guy goes outside.","Throw the fade if his defender gets lost in the switch.","Otherwise throw the skinny post."],why:"Gets kids open vs man without beating anyone one-on-one. Receivers never block or screen; they just cross paths.",cue:"Outside receiver releases first, inside guy goes behind him. Then full speed.",slots:[[o("S1","skinny")],[o("S2","swfade")]]},
+{key:"postwheel",name:"Post-Wheel",men:2,diff:"Hard",base:"twins",vs:"Man",beats:"Man coverage (the wheel beats a slower defender).",read:["The post pulls defenders inside.","Look for the wheel up the sideline once it turns up.","If the wheel is covered, the post may be open."],why:"Big-play call, but it takes time against a 7-second clock and a longer throw.",cue:"Wheel: run to the flat, turn up the sideline, look over your inside shoulder.",slots:[[o("S1","post")],[o("S2","wheel"),o("RB","rbWheel")]]},
+{key:"dagger",name:"Dagger",men:2,diff:"Hard",base:"twins",vs:"Zone",beats:"Zone coverage with one deep safety.",read:["The seam goes first to pull the deep defender.","Throw the dig once it clears.","Check down to the center if it's not there."],why:"Strong concept, but the dig is a 9-yard throw over defenders. Best with a stronger QB.",cue:"Seam: you're the clear-out, run fast and straight. Dig: get to 9, break flat.",slots:[[o("S1","dig9")],[o("S2","seam"),o("C","cSeam")]]},
+{key:"stick",name:"Stick",men:3,diff:"Easy",base:"trips",vs:"Zone",beats:"Zone coverage.",read:["Watch the flat defender.","If he goes with the flat, throw the stick.","If he stays on the stick, throw the flat."],why:"Short, fast and one read. A great call in the no-run zone.",cue:"Stick: 5 yards, turn and face the QB (vs man, keep running outside). Go: a real go to clear the deep defender.",slots:[[o("S1","go")],[o("S2","stick")],FLAT3]},
+{key:"spacing",name:"Spacing",men:3,diff:"Easy",base:"trips",vs:"Zone",beats:"Zones, especially underneath defenders.",read:["Pick the triangle: hitch, sit and flat.","Throw to whichever is open first.","Ball out on the 3rd step."],why:"Every route is short and sits down, so kids just find the hole. Easy throws, easy catches.",cue:"Everyone settles at 4 yards with space between. Spread out, face the QB, show your numbers.",slots:[[o("S1","hitch")],[o("S2","sit")],FLAT3]},
+{key:"curlflatseam",name:"Curl-Flat-Seam",men:3,diff:"Easy",base:"trips",vs:"Zone",beats:"Zone with one deep defender.",read:["Watch the flat defender.","If he widens, throw the curl.","If he drops under the curl, throw the flat.","The seam is the bonus shot if the deep defender bites."],why:"Curl-Flat with a third option; the seam keeps the deep defender honest.",cue:"Curl: push to 7, come back. Seam: straight up. Flat: width fast.",slots:[[o("S1","curl")],[o("S2","seam"),o("C","cSeam")],FLAT3]},
+{key:"flood",name:"Flood (Sail)",men:3,diff:"Medium",base:"trips",vs:"Zone",beats:"Zone: three levels on one side, more receivers than defenders.",read:["Deep, middle, short on one side.","If the deep defender runs with the go, throw the out at 8.","If the out is covered, dump it to the flat."],why:"The defense runs out of players on that side. Needs the QB to read quickly before the rush.",cue:"Go: take the top off. Out: push to 6, bend to 8, break to the sideline. Flat: get there and turn around.",slots:[[o("S1","go")],[o("S2","sail")],FLAT3]},
+{key:"snag",name:"Snag",men:3,diff:"Medium",base:"trips",vs:"Zone, man",beats:"Zone, and man since the snag works off the corner route.",read:["Throw the corner if the outside defender stays low.","If the corner is covered, hit the snag in the hole.","If both are covered, dump it to the flat."],why:"Triangle read with a safe throw built in. Next step after Spacing and Stick.",cue:"Snag: release inside, settle at 4 in the open window. Corner: push 6 then bend to the pylon.",slots:[[o("S1","snag")],[o("S2","corner")],FLAT3]},
+{key:"levels",name:"Levels",men:3,diff:"Medium",base:"trips",vs:"Zone, man",beats:"Zones where the middle defender has to choose, and man.",read:["Watch the middle defender.","If he comes up for the 4-yard in, throw the dig behind him.","If he drops, throw the in.","Last: the seam or check-down."],why:"Both main routes break the same way, so the QB looks down one lane.",cue:"In: 4 yards, flat across. Dig: 7 yards, flat across. One high, one low.",slots:[[o("S1","dig")],[o("S2","in5")],[o("S3","seam"),o("C","cSeam"),o("RB","rbCheck")]]},
+{key:"mesh",name:"Mesh",men:3,diff:"Medium",base:"twins",vs:"Man",beats:"Man coverage: defenders have to chase through crossing traffic.",read:["Two receivers cross at 2 and 4 yards.","Throw to the crosser running away from his defender.","If both are covered, hit the third receiver."],why:"Most youth flag defenses play man, and Mesh beats it. Crossers run close but never block or screen.",cue:"Low guy at 2, high guy at 4. Pass close to each other, never stop, catch on the move.",slots:[[o("S2","drag"),o("S1","drag")],[o("W1","drag5"),o("C","cDrag4")],[o("RB","rbSwing"),o("C","cSit"),o("S1","corner")]]},
+{key:"bunchcfd",name:"Bunch Corner-Flat-Drive",men:3,diff:"Medium",base:"bunch",only:["bunch"],vs:"Man, zone",beats:"Man coverage and zone.",read:["Corner first if the deep defender stays inside.","Then the flat, often open vs man as defenders sort out the bunch.","Then the drive across the middle."],why:"The bunch makes it hard to cover man-to-man; everyone releases at a different angle.",cue:"Everyone leaves together: point man to the corner, outside man to the flat, inside man under and across.",slots:[[o("S2","corner")],[o("S1","bflat")],[o("S3","drag5")]]},
+{key:"verts",name:"Three Verticals",men:3,diff:"Hard",base:"twins",vs:"Zone, man",beats:"One-deep zone and man coverage.",read:["Watch the deep defender.","Whichever way he goes, throw the other.","Throw it early and let your receiver run under it."],why:"Deep balls are hard for young arms, but one shot a game keeps the defense honest.",cue:"Fades: stay 3 yards from the sideline. Seam: straight up the middle, look for the ball at 8.",slots:[[o("S1","fade")],[o("S2","seam")],[o("W1","fade"),o("C","cSeam"),o("S3","seam")]]}];
+const F_TREE=[
+{n:"1",name:"Flat",depth:"1–2 yds",cue:"Get width fast, eyes back to the QB.",pts:[[1.5,0.8],[5.5,2]]},
+{n:"2",name:"Slant",depth:"2 steps, then 45° in",cue:"Two hard steps, cut in front of the defender.",pts:[[0,1.5],[-4,6]]},
+{n:"3",name:"Comeback",depth:"9, back to 7",cue:"Sell the go, stop, come back toward the sideline.",pts:[[0,9],[1.8,7.5]]},
+{n:"4",name:"Curl",depth:"7, back to 6",cue:"Stop, turn inside, come back to the ball.",pts:[[0,7],[-1,6]]},
+{n:"5",name:"Out",depth:"4 yds",cue:"Plant on the outside foot, snap the head around.",pts:[[0,4],[4.5,4]]},
+{n:"6",name:"In / Dig",depth:"5–7 yds",cue:"Plant hard, run flat across.",pts:[[0,6],[-6,6]]},
+{n:"7",name:"Corner",depth:"Break at 6",cue:"Push straight, then bend to the back pylon.",pts:[[0,6],[5,11]]},
+{n:"8",name:"Post",depth:"Break at 7",cue:"Push straight, then aim for the goalpost.",pts:[[0,7],[-5,15]]},
+{n:"9",name:"Go / Fade",depth:"All the way",cue:"Full speed, look over the inside shoulder.",pts:[[0,16]]},
+{n:"0",name:"Hitch",depth:"4, back to 3",cue:"Sell the go, stop on a dime, turn to the QB.",pts:[[0,4.5],[-0.6,3.6]]}];
+
+const MODES={
+tackle:{key:"tackle",label:"Tackle 11-man",prefix:"PB1:",RT:T_RT,REC:T_REC,BACK:T_BACK,CENTER:null,FORMS:T_FORMS,CONCEPTS:T_CONCEPTS,TREE:T_TREE,maxd:25,block:true,title:"Pass Playbook (Tackle)",
+ g:{vw:360,vh:256,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>195-y*6.5,yards:[5,10,15,20,25],maxTick:25,hash:8.9,rush:0,ol:true,los:-0.7},
+ tg:{tx:x=>150+x*9,ty:y=>226-y*8.4,yards:[5,10,15,20],ry:-0.7}},
+flag:{key:"flag",label:"5v5 Flag",prefix:"FL1:",RT:F_RT,REC:F_REC,BACK:F_BACK,CENTER:F_CENTER,FORMS:F_FORMS,CONCEPTS:F_CONCEPTS,TREE:F_TREE,maxd:17,block:false,title:"5v5 Flag Pass Playbook",
+ g:{vw:360,vh:266,px:x=>180+Math.max(-15,Math.min(15,x))*11.4,py:y=>200-y*10.5,yards:[5,10,15],maxTick:17,hash:0,rush:7,ol:false,los:-0.5},
+ tg:{tx:x=>150+x*12,ty:y=>222-y*12,yards:[5,10,15],ry:-0.5}}};
+// Minimal vector PDF writer (Helvetica core fonts, WinAnsi). No dependencies.
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const WIN={"·":0xB7,"°":0xB0,"–":0x96,"—":0x97,"’":0x92,"‘":0x91,"“":0x93,"”":0x94,"•":0x95,"é":0xE9,"ñ":0xF1,"…":0x85};
+function pdfEsc(s){let out="";for(const ch of String(s)){const c=ch.codePointAt(0);if(ch==="("||ch===")"||ch==="\\")out+="\\"+ch;else if(c>=32&&c<127)out+=ch;else if(WIN[ch])out+="\\"+WIN[ch].toString(8).padStart(3,"0");else out+="?";}return out;}
+function textW(s,size,bold){let w=0;for(const ch of String(s)){const c=ch.codePointAt(0);w+=(c>=32&&c<127)?HW[c-32]:556;}return w*size/1000*(bold?1.06:1);}
+function hexRgb(h){h=h.replace("#","");return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(" ");}
+const nf=v=>(Math.round(v*100)/100).toString();
+class PDF{
+ constructor(w,h){this.w=w;this.h=h;this.pages=[];this.title="";}
+ addPage(){this.c=["1 j 1 J"];this.pages.push(this.c);}
+ op(s){this.c.push(s);}
+ Y(y){return nf(this.h-y);}
+ stroke(hex,w){this.op(`${hexRgb(hex)} RG ${nf(w)} w`);}
+ fill(hex){this.op(`${hexRgb(hex)} rg`);}
+ dash(a){this.op(a?`[${a.join(" ")}] 0 d`:"[] 0 d");}
+ line(x1,y1,x2,y2){this.op(`${nf(x1)} ${this.Y(y1)} m ${nf(x2)} ${this.Y(y2)} l S`);}
+ poly(pts,close,mode){let s=`${nf(pts[0][0])} ${this.Y(pts[0][1])} m`;for(let i=1;i<pts.length;i++)s+=` ${nf(pts[i][0])} ${this.Y(pts[i][1])} l`;if(close)s+=" h";this.op(s+" "+(mode||"S"));}
+ circle(cx,cy,r,mode){const k=0.5523*r,Y=v=>this.Y(v);this.op(`${nf(cx+r)} ${Y(cy)} m ${nf(cx+r)} ${Y(cy-k)} ${nf(cx+k)} ${Y(cy-r)} ${nf(cx)} ${Y(cy-r)} c ${nf(cx-k)} ${Y(cy-r)} ${nf(cx-r)} ${Y(cy-k)} ${nf(cx-r)} ${Y(cy)} c ${nf(cx-r)} ${Y(cy+k)} ${nf(cx-k)} ${Y(cy+r)} ${nf(cx)} ${Y(cy+r)} c ${nf(cx+k)} ${Y(cy+r)} ${nf(cx+r)} ${Y(cy+k)} ${nf(cx+r)} ${Y(cy)} c h ${mode||"B"}`);}
+ rect(x,y,w,h,mode){this.op(`${nf(x)} ${this.Y(y+h)} ${nf(w)} ${nf(h)} re ${mode||"B"}`);}
+ rrect(x,y,w,h,r,mode){const k=0.5523*r,Y=v=>this.Y(v);this.op(`${nf(x+r)} ${Y(y)} m ${nf(x+w-r)} ${Y(y)} l ${nf(x+w-r+k)} ${Y(y)} ${nf(x+w)} ${Y(y+r-k)} ${nf(x+w)} ${Y(y+r)} c ${nf(x+w)} ${Y(y+h-r)} l ${nf(x+w)} ${Y(y+h-r+k)} ${nf(x+w-r+k)} ${Y(y+h)} ${nf(x+w-r)} ${Y(y+h)} c ${nf(x+r)} ${Y(y+h)} l ${nf(x+r-k)} ${Y(y+h)} ${nf(x)} ${Y(y+h-r+k)} ${nf(x)} ${Y(y+h-r)} c ${nf(x)} ${Y(y+r)} l ${nf(x)} ${Y(y+r-k)} ${nf(x+r-k)} ${Y(y)} ${nf(x+r)} ${Y(y)} c h ${mode||"S"}`);}
+ text(x,y,s,font,size,align){const f={R:"F1",B:"F2",I:"F3"}[font||"R"];const w=textW(s,size,font==="B");const xx=align==="c"?x-w/2:align==="r"?x-w:x;this.op(`BT /${f} ${nf(size)} Tf ${nf(xx)} ${this.Y(y)} Td (${pdfEsc(s)}) Tj ET`);}
+ output(){
+  const objs=[];const add=s=>{objs.push(s);return objs.length;};
+  const cat=add(null),pages=add(null);
+  const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const f3=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
+  const kids=[];
+  for(const pg of this.pages){const content=pg.join("\n");const cs=add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+   kids.push(add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${this.w} ${this.h}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> >> /Contents ${cs} 0 R >>`));}
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pages} 0 R >>`;
+  objs[pages-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const info=add(`<< /Title (${pdfEsc(this.title)}) /Producer (Youth Pass Playbook Builder) >>`);
+  let out="%PDF-1.4\n";const offs=[];
+  objs.forEach((s,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`;});
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;}
+}
+const COLORS=["#1f5fd6","#c98a00","#0e9aa7"],OTHER="#7a7a7a",KEY="ypb-app-v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const colorOf=i=>i<3?COLORS[i]:OTHER;
+
+// ---------- model helpers ----------
+const formOf=(M,k)=>M.FORMS.find(f=>f.key===k)||M.FORMS[0];
+const conceptOf=(M,k)=>M.CONCEPTS.find(c=>c.key===k)||M.CONCEPTS[0];
+const skillIds=f=>f.players.filter(p=>p.id!=="Q").map(p=>p.id);
+const isBack=(f,pid)=>f.backs.includes(pid);
+function optsFor(M,f,pid){if(M.CENTER&&pid==="C")return M.CENTER;return isBack(f,pid)?M.BACK:M.REC;}
+function defaultFor(M,f,pid){if(M.block)return "none";return pid==="C"?"cSit":isBack(f,pid)?"rbCheck":"go";}
+const validFor=(M,f,pid,r)=>optsFor(M,f,pid).some(x=>x[0]===r);
+const roleLabel=(M,f,pid)=>pid==="C"?"C (center)":isBack(f,pid)?pid+" (back)":pid;
+function roleOf(f,role){
+ if(role==="RB")return f.backs.length?f.backs[f.backs.length-1]:undefined;
+ if(role==="C")return f.players.some(p=>p.id==="C")?"C":undefined;
+ const i=Number(role[1])-1;
+ if(role[0]==="S")return f.strong[i];
+ if(role[0]==="W"){const id=f.weak[i];return f.players.some(p=>p.id===id)?id:undefined;}
+}
+function resolveKeys(c,f){
+ if(c.only&&!c.only.includes(f.key))return null;
+ const out=[];
+ for(const slot of c.slots){let hit=null;
+  for(const op of slot){const pid=roleOf(f,op.role);if(pid&&!out.some(h=>h.pid===pid)){hit={pid,rk:op.r};break;}}
+  if(!hit)return null;out.push(hit);}
+ return out;
+}
+function fromConcept(M,c,f){
+ const a=(resolveKeys(c,f)||[]).map(r=>({p:r.pid,r:r.rk,d:"M",x:false}));
+ skillIds(f).forEach(id=>{if(!a.some(x=>x.p===id))a.push({p:id,r:defaultFor(M,f,id),d:"M",x:!M.block});});
+ return a;
+}
+function fillAssign(M,f,a){
+ const ids=skillIds(f);const out=a.filter(x=>ids.includes(x.p));
+ ids.forEach(id=>{if(!out.some(x=>x.p===id))out.push({p:id,r:defaultFor(M,f,id),d:"M",x:!M.block});});
+ return out;
+}
+function scaleRoute(M,def,d){
+ if(d!=="S"&&d!=="D")return {name:def[0],pts:def[1]};
+ const k=d==="S"?0.65:1.4;
+ return {name:`${def[0]} · ${d==="S"?"short":"deep"}`,pts:def[1].map(q=>[q[0],q[1]>0?Math.min(M.maxd,q[1]*k):q[1]])};
+}
+function build(M,fk,flip,a){
+ const f=formOf(M,fk);
+ const fm=flip?{...f,players:f.players.map(p=>({...p,x:-p.x}))}:f;
+ const all=a.filter(x=>x.r!=="none"&&M.RT[x.r]&&fm.players.some(p=>p.id===x.p)).map(x=>{
+  const p=fm.players.find(q=>q.id===x.p);const mid=x.p==="C"||isBack(fm,x.p);
+  const side=mid?(flip?-1:1):(p.x<0?-1:1);
+  return {pid:x.p,side,route:scaleRoute(M,M.RT[x.r],x.d),extra:!!x.x};});
+ return {fm,main:all.filter(r=>!r.extra),extras:all.filter(r=>r.extra)};
+}
+const routeList=rs=>rs.map(r=>`${r.pid}: ${r.route.name}`).join(" · ");
+function routePts(M,p,r){const g=M.g;return [[g.px(p.x),g.py(p.y)],...r.route.pts.map(q=>[g.px(p.x+r.side*q[0]),g.py(q[1])])];}
+function arrowPts(a,b){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),L=7,W=3.6;const bx=b[0]+2*Math.cos(ang),by=b[1]+2*Math.sin(ang);
+ return [[bx,by],[bx-L*Math.cos(ang)+W*Math.sin(ang),by-L*Math.sin(ang)-W*Math.cos(ang)],[bx-L*Math.cos(ang)-W*Math.sin(ang),by-L*Math.sin(ang)+W*Math.cos(ang)]];}
+const ptsStr=pts=>pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+
+// ---------- SVG ----------
+function fieldSVG(M,fm,main,extras,hi,click){
+ const g=M.g;let s=`<svg viewBox="0 0 ${g.vw} ${g.vh}" class="field" role="img" aria-label="${esc(fm.name)} diagram">`;
+ s+=`<rect x="4" y="4" width="${g.vw-8}" height="${g.vh-8}" rx="10" fill="#f7f8f5" stroke="#d9d9d9"/>`;
+ g.yards.forEach(d=>{s+=`<line x1="9" x2="${g.vw-9}" y1="${g.py(d)}" y2="${g.py(d)}" stroke="#dcdcdc"/><text x="13" y="${g.py(d)-3}" font-size="8" fill="#888">${d}</text>`;});
+ for(let d=1;d<=g.maxTick;d++){if(d%5===0)continue;
+  if(g.hash){[-g.hash,g.hash].forEach(h=>{s+=`<line x1="${g.px(h)-3}" x2="${g.px(h)+3}" y1="${g.py(d)}" y2="${g.py(d)}" stroke="#dcdcdc"/>`;});}
+  else s+=`<line x1="177" x2="183" y1="${g.py(d)}" y2="${g.py(d)}" stroke="#dcdcdc"/>`;}
+ if(g.rush)s+=`<line x1="9" x2="${g.vw-9}" y1="${g.py(g.rush)}" y2="${g.py(g.rush)}" stroke="#aaa" stroke-dasharray="2 4"/><text x="${g.vw-13}" y="${g.py(g.rush)-3}" font-size="7.5" text-anchor="end" fill="#888">rushers start 7 yds off</text>`;
+ s+=`<line x1="9" x2="${g.vw-9}" y1="${g.py(0)}" y2="${g.py(0)}" stroke="#555" stroke-dasharray="4 3"/>`;
+ const pmap={};fm.players.forEach(p=>pmap[p.id]=p);
+ extras.forEach(r=>{const pts=routePts(M,pmap[r.pid],r);s+=`<g opacity="${hi>=0?0.25:0.85}"><polyline points="${ptsStr(pts)}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 3" stroke-linejoin="round"/><polygon points="${ptsStr(arrowPts(pts[pts.length-2],pts[pts.length-1]))}" fill="#8a8a8a"/></g>`;});
+ main.forEach((r,i)=>{const pts=routePts(M,pmap[r.pid],r);const c=colorOf(i);const dim=hi>=0&&hi!==i;
+  s+=`<g opacity="${dim?0.18:1}" ${click?`data-act="hi" data-i="${i}" class="tap"`:""}><polyline points="${ptsStr(pts)}" fill="none" stroke="transparent" stroke-width="16"/><polyline points="${ptsStr(pts)}" fill="none" stroke="${c}" stroke-width="${hi===i?3.6:2.6}" ${i>=3?'stroke-dasharray="5 3"':""} stroke-linejoin="round" stroke-linecap="round"/><polygon points="${ptsStr(arrowPts(pts[pts.length-2],pts[pts.length-1]))}" fill="${c}"/></g>`;});
+ if(g.ol)[-4.4,-2.2,0,2.2,4.4].forEach(x=>{s+=x===0?`<rect x="${g.px(x)-6}" y="${g.py(g.los)-6}" width="12" height="12" rx="2" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`:`<circle cx="${g.px(x)}" cy="${g.py(g.los)}" r="6.3" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`;});
+ fm.players.forEach(p=>{const idx=main.findIndex(r=>r.pid===p.id);const on=idx>=0;const c=on?colorOf(idx):"#444";const cx=g.px(p.x),cy=g.py(p.y);
+  const shape=(p.id==="C"&&!g.ol)?`<rect x="${cx-7}" y="${cy-7}" width="14" height="14" rx="2" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`;
+  s+=`<g opacity="${hi>=0&&on&&hi!==idx?0.4:1}" ${click&&on?`data-act="hi" data-i="${idx}" class="tap"`:""}>${shape}<text x="${cx}" y="${cy+0.5}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111">${p.id}</text></g>`;});
+ return s+"</svg>";
+}
+function treeSVG(M,sel){
+ const t=M.tg;let s=`<svg viewBox="0 0 300 245" class="field" role="img" aria-label="Route tree"><rect x="4" y="4" width="292" height="237" rx="10" fill="#f7f8f5" stroke="#d9d9d9"/>`;
+ t.yards.forEach(d=>{s+=`<line x1="8" x2="292" y1="${t.ty(d)}" y2="${t.ty(d)}" stroke="#dcdcdc"/><text x="12" y="${t.ty(d)-3}" font-size="8" fill="#888">${d}</text>`;});
+ s+=`<line x1="8" x2="292" y1="${t.ty(0)}" y2="${t.ty(0)}" stroke="#555" stroke-dasharray="4 3"/><text x="20" y="${t.ty(0)+13}" font-size="8" fill="#888">inside (toward ball)</text><text x="282" y="${t.ty(0)+13}" font-size="8" text-anchor="end" fill="#888">sideline</text>`;
+ [...M.TREE].sort((a,b)=>(a.n===sel)-(b.n===sel)).forEach(r=>{const on=r.n===sel;const pts=[[t.tx(0),t.ty(t.ry)],...r.pts.map(q=>[t.tx(q[0]),t.ty(q[1])])];const end=pts[pts.length-1];const col=on?COLORS[0]:"#9a9a9a";
+  s+=`<g data-act="tree" data-v="${r.n}" class="tap"><polyline points="${ptsStr(pts)}" fill="none" stroke="transparent" stroke-width="14"/><polyline points="${ptsStr(pts)}" fill="none" stroke="${col}" stroke-width="${on?3.4:1.6}" stroke-linejoin="round" stroke-linecap="round"/><polygon points="${ptsStr(arrowPts(pts[pts.length-2],end))}" fill="${col}"/><text x="${end[0]+(r.pts[r.pts.length-1][0]>=0?8:-8)}" y="${end[1]-4}" font-size="9" font-weight="700" text-anchor="middle" fill="${on?"#111":"#888"}">${r.n}</text></g>`;});
+ s+=`<circle cx="${t.tx(0)}" cy="${t.ty(t.ry)}" r="7" fill="#fff" stroke="#444" stroke-width="1.4"/><text x="${t.tx(0)}" y="${t.ty(t.ry)+0.5}" font-size="7" font-weight="700" text-anchor="middle" dominant-baseline="central">WR</text></svg>`;
+ return s;
+}
+
+// ---------- codes (compatible with the Pages' PB1:/FL1: codes) ----------
+function b64enc(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin);}
+function b64dec(s){return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));}
+function encodeCode(M,plays){
+ const arr=plays.map(p=>({n:p.name,f:p.f,l:p.flip?1:0,c:p.c,a:(M.block?p.a.filter(x=>x.r!=="none").map(x=>[x.p,x.r,x.d]):p.a.map(x=>[x.p,x.r,x.d,x.x?1:0])),t:p.notes||""}));
+ return M.prefix+b64enc(JSON.stringify(arr));
+}
+function decodeCode(code){
+ let s=code.trim().replace(/\s+/g,"");let mode="tackle";
+ if(s.startsWith("FL1:")){mode="flag";s=s.slice(4);}else if(s.startsWith("PB1:"))s=s.slice(4);
+ const M=MODES[mode];const raw=JSON.parse(b64dec(s));if(!Array.isArray(raw))throw new Error("bad");
+ const plays=[];
+ raw.forEach(it=>{if(!it||typeof it.n!=="string"||!M.FORMS.some(f=>f.key===it.f)||!Array.isArray(it.a))return;
+  const f=formOf(M,it.f);const a=[];
+  it.a.forEach(x=>{if(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string"&&M.RT[x[1]])a.push({p:x[0],r:x[1],d:x[2]==="S"||x[2]==="D"?x[2]:"M",x:x[3]===1});});
+  plays.push({id:uid(),name:it.n,f:it.f,flip:it.l===1,c:M.CONCEPTS.some(c=>c.key===it.c)?it.c:M.CONCEPTS[0].key,a:fillAssign(M,f,a),notes:typeof it.t==="string"?it.t:""});});
+ return {mode,plays};
+}
+
+// ---------- state ----------
+const newUI=M=>({men:"all",diff:"all",mine:false,ck:M.CONCEPTS[0].key,fk:"",hi:-1,editing:false,draft:null,pname:"",notes:"",editId:null,msg:"",fview:M.FORMS[0].key,tree:"2"});
+const UI={tackle:newUI(MODES.tackle),flag:newUI(MODES.flag)};
+let S={v:1,mode:"tackle",active:{},books:[]};
+let storageOK=true,lastSaved=null,toastMsg="";
+function newBook(mode,name){return {id:uid(),name,mode,team:"",plays:[]};}
+function load(){
+ try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.books))S={v:1,mode:d.mode==="flag"?"flag":"tackle",active:d.active||{},books:d.books.filter(b=>b&&MODES[b.mode]&&Array.isArray(b.plays))};}}
+ catch(e){storageOK=false;}
+ ["tackle","flag"].forEach(m=>{if(!S.books.some(b=>b.mode===m))S.books.push(newBook(m,m==="tackle"?"Tackle 11U":"Flag"));
+  if(!S.books.some(b=>b.id===S.active[m]))S.active[m]=S.books.find(b=>b.mode===m).id;});
+}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;lastSaved=new Date();}catch(e){storageOK=false;}
+ updateSaved();
+}
+function updateSaved(){const el=$("#saved");if(!el)return;
+ if(!storageOK){el.className="saved bad";el.textContent="Not saved: this browser blocks storage. Use Backup file.";return;}
+ el.className="saved ok";el.textContent=lastSaved?`Saved ✓ ${lastSaved.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:"Saved ✓ on this device";}
+const M_=()=>MODES[S.mode];
+const U_=()=>UI[S.mode];
+const book=()=>S.books.find(b=>b.id===S.active[S.mode]);
+
+function current(){
+ const M=M_(),U=U_(),B=book();
+ const list=M.CONCEPTS.filter(c=>(U.men==="all"||String(c.men)===U.men)&&(U.diff==="all"||c.diff===U.diff)&&(!U.mine||B.plays.some(p=>p.c===c.key)));
+ const concept=list.find(c=>c.key===U.ck)||list[0]||conceptOf(M,U.ck);
+ const compat=M.FORMS.filter(f=>resolveKeys(concept,f));
+ const form=compat.find(f=>f.key===U.fk)||compat.find(f=>f.key===concept.base)||compat[0];
+ return {M,U,B,list,concept,compat,form};
+}
+
+// ---------- render ----------
+const lvlCls=d=>d==="Easy"?"lv-e":d==="Hard"?"lv-h":"lv-m";
+function render(){
+ const {M,U,B,list,concept,compat,form}=current();
+ const ed=U.editing&&U.draft;
+ const dForm=ed?formOf(M,U.draft.f):form;
+ const shown=ed?build(M,U.draft.f,U.draft.flip,U.draft.a):build(M,form.key,false,fromConcept(M,concept,form));
+ const autoName=`${dForm.short} ${ed&&U.draft.flip?"Left":"Right"} ${concept.name}`;
+ const books=S.books.filter(b=>b.mode===S.mode);
+ let h=`<header class="top"><div class="brand">Youth Pass Playbook Builder</div>
+ <div class="seg big">${["tackle","flag"].map(m=>`<button data-act="mode" data-v="${m}" class="${S.mode===m?"on":""}">${MODES[m].label}</button>`).join("")}</div>
+ <div class="row"><label class="fld">Playbook<select data-chg="book">${books.map(b=>`<option value="${b.id}" ${b.id===B.id?"selected":""}>${esc(b.name)} (${b.plays.length})</option>`).join("")}</select></label>
+ <button data-act="newbook">New</button><button data-act="renbook">Rename</button><button data-act="delbook">Delete</button></div>
+ <div id="saved" class="saved"></div>
+ <nav class="nav"><a href="#browser">Concepts</a><a href="#playbook">My playbook (${B.plays.length})</a><a href="#glance">All concepts</a><a href="#formations">Formations</a><a href="#tree">Route tree</a></nav></header><main>`;
+ if(S.mode==="flag")h+=`<section class="card note"><h2>Flag rules notes</h2><p><b>Rules vary by league, so check yours.</b> Common NFL FLAG rules: 5 on 5, and everyone is eligible, including the center after the snap. The QB can't run the ball past the line, though a handoff is allowed (no center sneak). The QB has 7 seconds to throw; a handoff or pitch stops the clock. Up to 2 rushers start 7 yards off the ball. No-run zones sit 5 yards before midfield and the end zone. No blocking or screening, so mesh and switch routes cross close but never make contact. Field is 25 or 30 yards wide.</p></section>`;
+ // browser
+ h+=`<section id="browser" class="card"><h2>Concept browser</h2><p class="muted">Colored players run routes; ${M.block?"gray players block":"gray dashed routes are the other players' defaults"}. Tap a route to highlight it.</p>
+ <div class="row wrap">
+  <div class="seg">${[["all","All"],["2","2-man"],["3","3-man"]].map(([v,l])=>`<button data-act="men" data-v="${v}" class="${U.men===v?"on":""}">${l}</button>`).join("")}</div>
+  <div class="seg">${[["all","Any level"],["Easy","Easy"],["Medium","Medium"],["Hard","Hard"]].map(([v,l])=>`<button data-act="diff" data-v="${v}" class="${U.diff===v?"on":""}">${l}</button>`).join("")}</div>
+  <label class="chk"><input type="checkbox" data-chg="mine" ${U.mine?"checked":""} ${B.plays.length?"":"disabled"}> Only concepts in my playbook</label></div>
+ <div class="two"><div>
+  <h3 id="dhead">${esc(ed?(U.pname.trim()||autoName):concept.name)}</h3>
+  <div class="row wrap"><label class="fld">Concept<select data-chg="concept">${(list.length?list:[concept]).map(c=>`<option value="${c.key}" ${c.key===concept.key?"selected":""}>${esc(c.name)} · ${c.men}-man · ${c.diff}</option>`).join("")}</select></label>
+  <label class="fld">Formation<select data-chg="${ed?"dform":"form"}">${(ed?M.FORMS:compat).map(f=>`<option value="${f.key}" ${f.key===dForm.key?"selected":""}>${esc(f.name)}${!ed&&f.key===concept.base?" (base)":""}</option>`).join("")}</select></label></div>
+  <div class="legend">${shown.main.map((r,i)=>`<span><i style="background:${colorOf(i)}"></i>${esc(r.pid+": "+r.route.name)}</span>`).join("")}</div>
+  ${fieldSVG(M,shown.fm,shown.main,shown.extras,U.hi,true)}
+  ${shown.extras.length?`<p class="muted small">Others: ${esc(routeList(shown.extras))}</p>`:""}
+  ${shown.main.length?`<div class="seg">${[["-1","All"],...shown.main.map((r,i)=>[String(i),r.pid])].map(([v,l])=>`<button data-act="hi" data-i="${v}" class="${String(U.hi)===v?"on":""}">${esc(l)}</button>`).join("")}</div>`:""}
+ </div><div>`;
+ if(ed){
+  h+=`<h3>${U.editId?"Edit saved play":"Customize this play"}</h3>
+  <label class="chk"><input type="checkbox" data-chg="flip" ${U.draft.flip?"checked":""}> Flip play to the left</label>
+  <p class="muted small">Pick a route for each player${M.CENTER?", the center included":""}. Depth stretches or shrinks the route.</p>
+  <div class="editor">${U.draft.a.map(x=>`<div class="erow"><label class="fld"><span>${esc(roleLabel(M,dForm,x.p))}</span><select data-chg="route" data-p="${x.p}">${optsFor(M,dForm,x.p).map(([v,l])=>`<option value="${v}" ${v===x.r?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+   ${x.r!=="none"?`<div class="seg sm">${[["S","Short"],["M","Normal"],["D","Deep"]].map(([v,l])=>`<button data-act="depth" data-p="${x.p}" data-v="${v}" class="${x.d===v?"on":""}">${l}</button>`).join("")}</div>`:""}</div>`).join("")}</div>
+  <label class="fld full">Play name<input data-inp="pname" value="${esc(U.pname)}" placeholder="${esc(autoName)}"></label>
+  <label class="fld full">Notes (optional)<textarea data-inp="notes" rows="2" placeholder="e.g. 3rd and short, QB rolls right">${esc(U.notes)}</textarea></label>
+  <div class="row wrap"><button class="primary" data-act="save">${U.editId?"Update play":"Save to my playbook"}</button>${U.editId?`<button data-act="savenew">Save as new play</button>`:""}<button data-act="reset">Reset to original</button><button data-act="done">Done</button></div>
+  ${U.msg?`<p class="msg">${esc(U.msg)}</p>`:""}`;
+ }else{
+  h+=`<h3>How to run it</h3><dl class="props"><dt>Type</dt><dd>${concept.men}-man concept</dd><dt>Level</dt><dd><span class="pill ${lvlCls(concept.diff)}">${concept.diff}</span></dd><dt>Beats</dt><dd>${esc(concept.beats)}</dd><dt>Base formation</dt><dd>${esc(formOf(M,concept.base).name)}</dd><dt>Also works from</dt><dd>${esc(compat.filter(f=>f.key!==concept.base).map(f=>f.name).join(", ")||"Bunch only")}</dd></dl>
+  <p><b>QB read, in order:</b></p><ol>${concept.read.map(r=>`<li>${esc(r)}</li>`).join("")}</ol>
+  <p><b>Why it works:</b> ${esc(concept.why)}</p><div class="cue"><b>Coaching cue.</b> ${esc(concept.cue)}</div>
+  <div class="row wrap"><button class="primary" data-act="customize">Customize routes</button><button data-act="quicksave">Save as-is to my playbook</button></div>
+  ${U.msg?`<p class="msg">${esc(U.msg)}</p>`:""}`;
+ }
+ h+=`</div></div></section>`;
+ // playbook
+ h+=`<section id="playbook" class="card"><h2>My playbook: ${esc(B.name)} (${B.plays.length})</h2>
+ <p class="muted small">Plays save automatically in this browser on this device. Use Backup file to move them to another phone or computer.</p>
+ <div class="row wrap"><label class="fld">Team / header name<input data-inp="team" value="${esc(B.team||"")}" placeholder="e.g. Tigers 11U"></label></div>
+ <div class="row wrap actions">
+  <button class="primary" data-act="pdf" ${B.plays.length?"":"disabled"}>Download PDF</button>
+  ${navigator.canShare?`<button data-act="sharepdf" ${B.plays.length?"":"disabled"}>Share PDF</button>`:""}
+  <button data-act="print" ${B.plays.length?"":"disabled"}>Print</button>
+  <button data-act="backup">Backup file (.json)</button>
+  <label class="btn">Restore / import file<input type="file" accept=".json,.txt,application/json,text/plain" data-chg="file" hidden></label>
+  <button data-act="copycode" ${B.plays.length?"":"disabled"}>Copy save code</button></div>
+ <div class="row wrap"><label class="fld grow">Paste a save code (PB1: tackle or FL1: flag)<input id="pastecode" placeholder="PB1:... or FL1:..."></label><button data-act="pastecode">Import code</button></div>
+ ${toastMsg?`<p class="msg">${esc(toastMsg)}</p>`:""}
+ <div class="cards">${B.plays.map((p,i)=>{const b=build(M,p.f,p.flip,p.a);return `<div class="pcard"><h4>${i+1}. ${esc(p.name)}</h4>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}
+  <p class="small">${esc(formOf(M,p.f).short)} ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</p><p class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</p>${p.notes?`<p class="small"><i>Notes: ${esc(p.notes)}</i></p>`:""}
+  <div class="row wrap"><button data-act="editplay" data-id="${p.id}">Edit / rename</button><button data-act="delplay" data-id="${p.id}">Delete</button><button data-act="up" data-id="${p.id}" ${i===0?"disabled":""} aria-label="Move up">↑</button><button data-act="down" data-id="${p.id}" ${i===B.plays.length-1?"disabled":""} aria-label="Move down">↓</button></div></div>`;}).join("")}</div>
+ </section>`;
+ // glance
+ h+=`<section id="glance" class="card"><h2>All concepts at a glance</h2><div class="tbl"><table><thead><tr><th>Concept</th><th>Men</th><th>Level</th><th>Beats</th><th>Base</th><th></th></tr></thead><tbody>${M.CONCEPTS.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.men}-man</td><td><span class="pill ${lvlCls(c.diff)}">${c.diff}</span></td><td>${esc(c.vs)}</td><td>${esc(formOf(M,c.base).short)}</td><td><button class="sm" data-act="view" data-v="${c.key}">View</button></td></tr>`).join("")}</tbody></table></div></section>`;
+ const fv=formOf(M,U.fview);const fits=M.CONCEPTS.filter(c=>resolveKeys(c,fv));
+ h+=`<section id="formations" class="card"><h2>Formations</h2><div class="two"><div><label class="fld">Formation<select data-chg="fview">${M.FORMS.map(f=>`<option value="${f.key}" ${f.key===fv.key?"selected":""}>${esc(f.name)}</option>`).join("")}</select></label>${fieldSVG(M,fv,[],[],-1,false)}</div>
+ <div><dl class="props"><dt>Look</dt><dd>${esc(fv.look)}</dd><dt>Good for</dt><dd>${esc(fv.good)}</dd><dt>Concepts that fit</dt><dd>${fits.length} of ${M.CONCEPTS.length}: ${esc(fits.map(c=>c.name).join(", "))}</dd></dl>
+ <p class="small muted">${M.block?"Letters: X split end, Z flanker, Y tight end or slot, H slot, F fullback, T or R running back, Q quarterback. Gray circles and the square are the line. Every formation keeps 7 on the line.":"Letters: C center (square, snaps then runs a route), Q quarterback, X Z H Y receivers, R running back. No line, so everyone but the QB goes out."} Plays are drawn to the right; use Flip in Customize to run them left.</p></div></div></section>`;
+ const tr=M.TREE.find(r=>r.n===U.tree)||M.TREE[0];
+ h+=`<section id="tree" class="card"><h2>Route tree</h2><div class="two"><div><label class="fld">Route<select data-chg="tree">${M.TREE.map(r=>`<option value="${r.n}" ${r.n===tr.n?"selected":""}>${r.n} · ${esc(r.name)}</option>`).join("")}</select></label>${treeSVG(M,tr.n)}<p>${esc(tr.depth)}. ${esc(tr.cue)}</p></div>
+ <div class="tbl"><table><thead><tr><th>#</th><th>Route</th><th>Depth</th><th>Cue</th></tr></thead><tbody>${M.TREE.map(r=>`<tr><td>${r.n}</td><td>${esc(r.name)}</td><td>${esc(r.depth)}</td><td>${esc(r.cue)}</td></tr>`).join("")}</tbody></table><p class="small muted">Odd numbers break outside, even break inside. Numbering varies by program.</p></div></div></section></main>`;
+ $("#app").innerHTML=h;updateSaved();
+}
+
+// ---------- PDF ----------
+function makePDF(M,B){
+ const W=612,H=792,mg=36,gap=14,pdf=new PDF(W,H);pdf.title=`${B.team||B.name} - ${M.title}`;
+ const cw=(W-2*mg-gap)/2,ch=(H-2*mg-34-gap)/2;const pages=[];for(let i=0;i<B.plays.length;i+=4)pages.push(B.plays.slice(i,i+4));
+ let n=0;
+ pages.forEach((pg,pi)=>{pdf.addPage();pdf.fill("#000000");pdf.text(mg,mg+14,`${B.team||B.name||"My Team"} · ${M.title}`,"B",16);pdf.text(W-mg,mg+12,`Page ${pi+1} of ${pages.length}`,"R",9,"r");
+  pdf.stroke("#000000",1.5);pdf.line(mg,mg+22,W-mg,mg+22);
+  pg.forEach((p,k)=>{n++;const x=mg+(k%2)*(cw+gap),top=mg+34+Math.floor(k/2)*(ch+gap);
+   pdf.stroke("#999999",0.8);pdf.rrect(x,top,cw,ch,6,"S");
+   const b=build(M,p.f,p.flip,p.a);const pad=8,iw=cw-2*pad;let y=top+pad+12;
+   pdf.fill("#000000");pdf.text(x+pad,y,`${n}. ${p.name}`.slice(0,64),"B",12);y+=12;
+   pdf.text(x+pad,y,`${formOf(M,p.f).name} · ${p.flip?"Left":"Right"} · from ${conceptOf(M,p.c).name}`,"R",8);y+=6;
+   const fh=drawFieldPDF(pdf,M,b,x+pad,y,iw);y+=fh+12;
+   pdf.fill("#000000");
+   wrapText(routeList([...b.main,...b.extras])||"All players block",8,iw,false).slice(0,3).forEach(l=>{pdf.text(x+pad,y,l,"R",8);y+=10;});
+   if(p.notes)wrapText("Notes: "+p.notes,8,iw,false).slice(0,4).forEach(l=>{pdf.text(x+pad,y,l,"I",8);y+=10;});
+  });});
+ return pdf.output();
+}
+function wrapText(t,size,w,bold){const out=[];let cur="";String(t).split(/\s+/).forEach(wd=>{const c=(cur+" "+wd).trim();if(textW(c,size,bold)<=w)cur=c;else{if(cur)out.push(cur);cur=wd;}});if(cur)out.push(cur);return out;}
+function drawFieldPDF(pdf,M,b,ox,oy,w){
+ const g=M.g,s=w/g.vw,T=(sx,sy)=>[ox+sx*s,oy+sy*s];const h=g.vh*s;
+ pdf.stroke("#d4d4d4",0.6);pdf.fill("#ffffff");pdf.rrect(ox,oy,w,h,6,"B");
+ g.yards.forEach(d=>{const a=T(9,g.py(d)),c=T(g.vw-9,g.py(d));pdf.stroke("#d4d4d4",0.5);pdf.line(a[0],a[1],c[0],c[1]);pdf.fill("#777777");pdf.text(a[0]+3,a[1]-2,String(d),"R",6);});
+ if(g.rush){const a=T(9,g.py(g.rush)),c=T(g.vw-9,g.py(g.rush));pdf.stroke("#999999",0.6);pdf.dash([1.5,3]);pdf.line(a[0],a[1],c[0],c[1]);pdf.dash(null);pdf.fill("#777777");pdf.text(c[0]-2,c[1]-2,"rushers start 7 yds off","R",5.5,"r");}
+ {const a=T(9,g.py(0)),c=T(g.vw-9,g.py(0));pdf.stroke("#444444",0.8);pdf.dash([3,2]);pdf.line(a[0],a[1],c[0],c[1]);pdf.dash(null);}
+ const pmap={};b.fm.players.forEach(p=>pmap[p.id]=p);
+ const drawR=(r,col,wid,dash)=>{const pts=routePts(M,pmap[r.pid],r).map(q=>T(q[0],q[1]));pdf.stroke(col,wid);pdf.dash(dash);pdf.poly(pts,false,"S");pdf.dash(null);pdf.fill(col);pdf.poly(arrowPts(pts[pts.length-2],pts[pts.length-1]).map(q=>[q[0],q[1]]),true,"f");};
+ b.extras.forEach(r=>drawR(r,"#888888",0.9,[3,2]));
+ b.main.forEach((r,i)=>drawR(r,colorOf(i),1.8,i>=3?[4,2]:null));
+ const rad=7*s;
+ if(g.ol)[-4.4,-2.2,0,2.2,4.4].forEach(x=>{const c=T(g.px(x),g.py(g.los));pdf.stroke("#444444",0.7);pdf.fill("#e8e8e8");if(x===0)pdf.rect(c[0]-6*s,c[1]-6*s,12*s,12*s,"B");else pdf.circle(c[0],c[1],6.3*s,"B");});
+ b.fm.players.forEach(p=>{const idx=b.main.findIndex(r=>r.pid===p.id);const on=idx>=0;const c=T(g.px(p.x),g.py(p.y));pdf.stroke(on?colorOf(idx):"#333333",on?1.6:0.7);pdf.fill("#ffffff");
+  if(p.id==="C"&&!g.ol)pdf.rect(c[0]-rad,c[1]-rad,2*rad,2*rad,"B");else pdf.circle(c[0],c[1],rad,"B");pdf.fill("#000000");pdf.text(c[0],c[1]+2.3,p.id,"B",6.5,"c");});
+ return h;
+}
+function pdfFile(){const M=M_(),B=book();const str=makePDF(M,B);const name=`${(B.team||B.name||"playbook").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"playbook"}_${M.key}_playbook.pdf`;return {blob:new Blob([str],{type:"application/pdf"}),name};}
+function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},5000);}
+
+// ---------- print ----------
+function doPrint(){const M=M_(),B=book();const pages=[];for(let i=0;i<B.plays.length;i+=4)pages.push(B.plays.slice(i,i+4));
+ $("#print-area").innerHTML=pages.map((pg,pi)=>`<div class="ppage"><div class="phead"><b>${esc(B.team||B.name)} · ${esc(M.title)}</b><span>Page ${pi+1} of ${pages.length}</span></div><div class="pgrid">${pg.map((p,k)=>{const b=build(M,p.f,p.flip,p.a);return `<div class="pc"><b>${pi*4+k+1}. ${esc(p.name)}</b><div class="small">${esc(formOf(M,p.f).name)} · ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</div>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}<div class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</div>${p.notes?`<div class="small"><i>Notes: ${esc(p.notes)}</i></div>`:""}</div>`;}).join("")}</div></div>`).join("");
+ window.print();}
+
+// ---------- actions ----------
+function toast(m){toastMsg=m;}
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function act(a,el){
+ const M=M_(),U=U_(),B=book();const {concept,form}=current();const v=el.dataset?el.dataset.v:el.getAttribute("data-v");
+ toastMsg="";
+ switch(a){
+  case "mode":S.mode=v;persist();break;
+  case "men":U.men=v;U.hi=-1;break;
+  case "diff":U.diff=v;U.hi=-1;break;
+  case "hi":{const i=Number(el.getAttribute("data-i"));U.hi=(U.hi===i&&el.tagName.toLowerCase()==="g")?-1:i;break;}
+  case "tree":U.tree=v;break;
+  case "view":Object.assign(U,{men:"all",diff:"all",mine:false,ck:v,fk:"",hi:-1,editing:false,editId:null,msg:""});render();$("#browser").scrollIntoView({behavior:"smooth"});return;
+  case "customize":U.draft={f:form.key,flip:false,a:fromConcept(M,concept,form)};Object.assign(U,{pname:"",notes:"",editId:null,editing:true,hi:-1,msg:""});break;
+  case "quicksave":B.plays.push({id:uid(),name:`${form.short} Right ${concept.name}`,f:form.key,flip:false,c:concept.key,a:fromConcept(M,concept,form),notes:""});U.msg=`Saved "${form.short} Right ${concept.name}" to ${B.name}.`;persist();break;
+  case "depth":U.draft.a=U.draft.a.map(x=>x.p===el.dataset.p?{...x,d:v}:x);break;
+  case "reset":{const df=formOf(M,U.draft.f);const f=resolveKeys(concept,df)?df:form;U.draft={f:f.key,flip:false,a:fromConcept(M,concept,f)};U.hi=-1;U.msg="Routes reset to the original concept.";break;}
+  case "done":U.editing=false;U.editId=null;U.hi=-1;U.msg="";break;
+  case "save":case "savenew":{const asNew=a==="savenew";const dForm=formOf(M,U.draft.f);const name=U.pname.trim()||`${dForm.short} ${U.draft.flip?"Left":"Right"} ${concept.name}`;
+   const id=U.editId&&!asNew?U.editId:uid();const play={id,name,f:U.draft.f,flip:U.draft.flip,c:concept.key,a:U.draft.a.map(x=>({...x})),notes:U.notes.trim()};
+   const i=B.plays.findIndex(p=>p.id===id);if(i>=0&&!asNew)B.plays[i]=play;else B.plays.push(play);
+   U.msg=(i>=0&&!asNew?"Updated":"Saved")+` "${name}" in ${B.name}.`;U.editId=id;U.pname=name;persist();break;}
+  case "editplay":{const p=B.plays.find(q=>q.id===el.dataset.id);if(!p)break;const f=formOf(M,p.f);
+   Object.assign(U,{men:"all",diff:"all",mine:false,ck:p.c,fk:"",hi:-1,editing:true,editId:p.id,pname:p.name,notes:p.notes||"",draft:{f:p.f,flip:p.flip,a:fillAssign(M,f,p.a.map(x=>({...x})))},msg:`Editing "${p.name}". Change anything, then Update play.`});
+   render();$("#browser").scrollIntoView({behavior:"smooth"});return;}
+  case "delplay":{const p=B.plays.find(q=>q.id===el.dataset.id);if(!p||!confirm(`Delete "${p.name}"?`))return;B.plays=B.plays.filter(q=>q.id!==p.id);if(U.editId===p.id){U.editId=null;U.msg="Play deleted. Your edits are still in the editor.";}persist();break;}
+  case "up":case "down":{const i=B.plays.findIndex(q=>q.id===el.dataset.id);const j=a==="up"?i-1:i+1;if(i<0||j<0||j>=B.plays.length)break;[B.plays[i],B.plays[j]]=[B.plays[j],B.plays[i]];persist();break;}
+  case "newbook":{const n=prompt("Name for the new playbook:",S.mode==="tackle"?"Tackle 11U":"Flag");if(!n)return;const nb=newBook(S.mode,n.trim());S.books.push(nb);S.active[S.mode]=nb.id;persist();break;}
+  case "renbook":{const n=prompt("Rename playbook:",B.name);if(!n)return;B.name=n.trim();persist();break;}
+  case "delbook":{if(!confirm(`Delete the playbook "${B.name}" and its ${B.plays.length} plays? Make a backup file first if unsure.`))return;S.books=S.books.filter(b=>b.id!==B.id);if(!S.books.some(b=>b.mode===S.mode))S.books.push(newBook(S.mode,S.mode==="tackle"?"Tackle 11U":"Flag"));S.active[S.mode]=S.books.find(b=>b.mode===S.mode).id;persist();break;}
+  case "pdf":{const f=pdfFile();download(f.blob,f.name);toast(`PDF downloaded: ${f.name}. Email, text or print it from your downloads.`);break;}
+  case "sharepdf":{const f=pdfFile();const file=new File([f.blob],f.name,{type:"application/pdf"});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:f.name}).catch(()=>{});}else{download(f.blob,f.name);toast("Sharing isn't available here, so the PDF was downloaded instead.");}break;}
+  case "print":doPrint();return;
+  case "backup":{const data=JSON.stringify({app:"youth-pass-playbook",v:1,exported:new Date().toISOString(),books:S.books},null,1);download(new Blob([data],{type:"application/json"}),`playbook-backup-${localDate()}.json`);toast("Backup file downloaded. Keep it somewhere safe (email it to yourself).");break;}
+  case "copycode":{const code=encodeCode(M,B.plays);const done=()=>{toast("Save code copied.");render();};
+   if(navigator.clipboard)navigator.clipboard.writeText(code).then(done).catch(()=>{prompt("Copy this save code:",code);});else prompt("Copy this save code:",code);return;}
+  case "pastecode":importCode($("#pastecode").value);break;
+ }
+ render();
+}
+function importCode(code){
+ try{const r=decodeCode(code);if(!r.plays.length){toast("That code had no plays in it.");return;}
+  S.mode=r.mode;const B=book();B.plays.push(...r.plays);persist();toast(`Imported ${r.plays.length} play(s) into ${B.name} (${MODES[r.mode].label}).`);}
+ catch(e){toast("That code could not be read. Paste the whole code, starting with PB1: or FL1:.");}
+}
+function importFile(text){
+ try{const d=JSON.parse(text);if(!d||!Array.isArray(d.books))throw 0;let n=0;
+  d.books.forEach(b=>{if(!b||!MODES[b.mode]||!Array.isArray(b.plays))return;const M=MODES[b.mode];
+   const plays=b.plays.filter(p=>p&&M.FORMS.some(f=>f.key===p.f)).map(p=>({id:uid(),name:String(p.name||"Play"),f:p.f,flip:!!p.flip,c:M.CONCEPTS.some(c=>c.key===p.c)?p.c:M.CONCEPTS[0].key,a:fillAssign(M,formOf(M,p.f),(p.a||[]).filter(x=>x&&M.RT[x.r]||x&&x.r==="none")),notes:String(p.notes||"")}));
+   const ex=S.books.find(x=>x.id===b.id)||S.books.find(x=>x.mode===b.mode&&x.name===String(b.name||""));
+   if(ex){const have=new Set(ex.plays.map(p=>p.name+"|"+p.f));plays.forEach(p=>{if(!have.has(p.name+"|"+p.f)){ex.plays.push(p);n++;}});}
+   else{S.books.push({id:b.id||uid(),name:String(b.name||"Imported"),mode:b.mode,team:String(b.team||""),plays});n+=plays.length;}});
+  persist();toast(`Restored backup: ${n} play(s) added.`);}
+ catch(e){if(/^(PB1:|FL1:)/.test(text.trim()))importCode(text);else toast("That file is not a playbook backup.");}
+ render();
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||el.disabled)return;act(el.getAttribute("data-act"),el);});
+document.addEventListener("change",e=>{const el=e.target;const k=el.getAttribute&&el.getAttribute("data-chg");if(!k)return;const M=M_(),U=U_(),B=book();const {concept}=current();toastMsg="";
+ switch(k){
+  case "book":S.active[S.mode]=el.value;U.editing=false;U.editId=null;persist();break;
+  case "mine":U.mine=el.checked;break;
+  case "concept":Object.assign(U,{ck:el.value,fk:"",hi:-1,editing:false,editId:null,msg:""});break;
+  case "form":U.fk=el.value;U.hi=-1;break;
+  case "dform":{const nf=formOf(M,el.value);const ids=skillIds(nf);
+   const kept=U.draft.a.filter(x=>ids.includes(x.p)).map(x=>validFor(M,nf,x.p,x.r)?x:{...x,r:defaultFor(M,nf,x.p),x:!M.block});
+   U.draft={...U.draft,f:el.value,a:fillAssign(M,nf,kept)};U.hi=-1;break;}
+  case "flip":U.draft.flip=el.checked;U.hi=-1;break;
+  case "route":U.draft.a=U.draft.a.map(x=>x.p===el.dataset.p?{...x,r:el.value,x:false}:x);U.hi=-1;break;
+  case "fview":U.fview=el.value;break;
+  case "tree":U.tree=el.value;break;
+  case "file":{const f=el.files&&el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>importFile(String(rd.result));rd.readAsText(f);return;}
+  default:return;}
+ render();});
+document.addEventListener("input",e=>{const el=e.target;const k=el.getAttribute&&el.getAttribute("data-inp");if(!k)return;const U=U_(),B=book();
+ if(k==="pname"){U.pname=el.value;const hd=$("#dhead");if(hd)hd.textContent=el.value.trim()||el.placeholder;}
+ else if(k==="notes")U.notes=el.value;
+ else if(k==="team"){B.team=el.value;persist();}});
+window.addEventListener("storage",e=>{if(e.key===KEY){load();render();}});
+load();render();
+
+</script></body></html>
