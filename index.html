@@ -170,6 +170,41 @@ tackle:{key:"tackle",label:"Tackle 11-man",prefix:"PB1:",RT:T_RT,REC:T_REC,BACK:
 flag:{key:"flag",label:"5v5 Flag",prefix:"FL1:",RT:F_RT,REC:F_REC,BACK:F_BACK,CENTER:F_CENTER,FORMS:F_FORMS,CONCEPTS:F_CONCEPTS,TREE:F_TREE,maxd:17,block:false,title:"5v5 Flag Pass Playbook",
  g:{vw:360,vh:266,px:x=>180+Math.max(-15,Math.min(15,x))*11.4,py:y=>200-y*10.5,yards:[5,10,15],maxTick:17,hash:0,rush:7,ol:false,los:-0.5},
  tg:{tx:x=>150+x*12,ty:y=>222-y*12,yards:[5,10,15],ry:-0.5}}};
+
+// ---------------- 7v7 ----------------
+// Routes reuse the flag route set (short, quick routes suit the 4-second clock).
+const S_RT=F_RT;
+const S_REC=[["none","No route (stay)"],...F_REC];
+const S_BACK=[["none","No route (stay)"],...F_BACK];
+const S_FLAT3=[o("S3","flat"),o("RB","rbFlat"),o("W2","flat"),o("W1","flat")];
+const SC0=P("C",0,-0.5),SQ0=P("Q",0,-4);
+const S_FORMS=[
+{key:"doubles",name:"Doubles (2x2)",short:"Doubles",look:"QB in the gun, two receivers each side, RB beside the QB, center over the ball",good:"Every 2-man concept to either side. Balanced, so the defense can't overload one side.",players:[SC0,SQ0,P("X",-20,-0.5),P("H",-11,-1.3),P("Y",11,-1.3),P("Z",20,-0.5),P("R",3.4,-4)],strong:["Z","Y"],weak:["X","H"],backs:["R"]},
+{key:"trips",name:"Trips (3x1) + RB",short:"Trips",look:"Three receivers right, one left, RB beside the QB",good:"3-man concepts (Stick, Flood, Snag, Spacing). Overloads one side.",players:[SC0,SQ0,P("X",-20,-0.5),P("Y",7,-1.3),P("H",13,-1.3),P("Z",20,-0.5),P("R",3.4,-4)],strong:["Z","H","Y"],weak:["X"],backs:["R"]},
+{key:"empty",name:"Empty 3x2",short:"Empty",look:"Five receivers out: three right, two left, no back",good:"Most receivers in routes. With a 4-second clock the ball must come out fast.",players:[SC0,SQ0,P("X",-20,-0.5),P("W",-12,-1.3),P("F",7,-1.3),P("Y",13,-1.3),P("Z",20,-0.5)],strong:["Z","Y","F"],weak:["X","W"],backs:[]},
+{key:"bunch",name:"Bunch Right + 2",short:"Bunch",look:"Three receivers in a tight triangle right, two receivers left",good:"Beating man coverage. Receivers release at different angles so defenders fight through traffic.",players:[SC0,SQ0,P("X",-20,-0.5),P("W",-12,-1.3),P("H",6,-1.9),P("Y",8.2,-0.5),P("Z",10.4,-1.9)],strong:["Z","Y","H"],weak:["X","W"],backs:[]},
+{key:"stack",name:"Stack / Twins + RB",short:"Stack",look:"Two receivers stacked one behind the other right, one left, RB beside the QB",good:"2-man combos with the RB releasing to the flat. The RB is also the check-down.",players:[SC0,SQ0,P("X",-20,-0.5),P("W",-12,-1.3),P("Z",15,-0.5),P("H",15,-2.3),P("R",3.4,-4)],strong:["Z","H"],weak:["X","W"],backs:["R"]},
+{key:"quads",name:"Quads (4x1)",short:"Quads",look:"Four receivers right, one left, QB in the gun",good:"Floods one side with four receivers. Strong with trips-style concepts plus a fourth route.",players:[SC0,SQ0,P("X",-20,-0.5),P("F",6,-1.3),P("Y",10.5,-1.3),P("H",15,-1.3),P("Z",20,-0.5)],strong:["Z","H","Y","F"],weak:["X"],backs:[]}];
+const S_CONCEPTS=F_CONCEPTS.map(c=>{const n=JSON.parse(JSON.stringify(c));
+ const repl={doubles:"doubles",twins:"doubles",stack:"stack",trips:"trips",bunch:"bunch",spread:"doubles",twinsrb:"twinsrb"};
+ n.base=repl[n.base]||"doubles";
+ n.slots=n.slots.map(slot=>{
+  if(n.key==="levels"&&slot.length>=2&&slot.some(q=>q.role==="S3"))slot.push({role:"W2",r:"seam"});
+  const out=[];
+  for(const op of slot){
+   if(op.role==="C")continue;
+   if(op.role[0]==="R"&&op.role!=="RB"){out.push(op);continue;}
+   out.push(op);
+   if(op.role==="RB"&&!out.some(q=>q.role==="W2"))out.push({role:"W2",r:op.r.replace(/^rb/,"").replace(/^./,c=>c.toLowerCase())});
+  }
+  return out;});
+ n.why=n.why.replace(/7-second/g,"4-second").replace(/youth flag/g,"7v7");
+ n.read=n.read.map(r=>r.replace(/7-second/g,"4-second"));
+ return n;});
+
+MODES.seven={key:"seven",label:"7v7",prefix:"SV1:",RT:S_RT,REC:S_REC,BACK:S_BACK,CENTER:null,noCenter:true,FORMS:S_FORMS,CONCEPTS:S_CONCEPTS,TREE:F_TREE,maxd:22,block:false,title:"7v7 Pass Playbook",
+ g:{vw:360,vh:262,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>200-y*8.2,yards:[5,10,15,20],maxTick:22,hash:6.7,rush:0,ol:false,los:-0.5},
+ tg:{tx:x=>150+x*9,ty:y=>224-y*8.6,yards:[5,10,15,20],ry:-0.5}};
 // Minimal vector PDF writer (Helvetica core fonts, WinAnsi). No dependencies.
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const WIN={"·":0xB7,"°":0xB0,"–":0x96,"—":0x97,"’":0x92,"‘":0x91,"“":0x93,"”":0x94,"•":0x95,"é":0xE9,"ñ":0xF1,"…":0x85};
@@ -219,7 +254,7 @@ const colorOf=i=>i<3?COLORS[i]:OTHER;
 // ---------- model helpers ----------
 const formOf=(M,k)=>M.FORMS.find(f=>f.key===k)||M.FORMS[0];
 const conceptOf=(M,k)=>M.CONCEPTS.find(c=>c.key===k)||M.CONCEPTS[0];
-const skillIds=f=>f.players.filter(p=>p.id!=="Q").map(p=>p.id);
+const skillIds=(f,M)=>f.players.filter(p=>p.id!=="Q"&&!(M&&M.noCenter&&p.id==="C")).map(p=>p.id);
 const isBack=(f,pid)=>f.backs.includes(pid);
 function optsFor(M,f,pid){if(M.CENTER&&pid==="C")return M.CENTER;return isBack(f,pid)?M.BACK:M.REC;}
 function defaultFor(M,f,pid){if(M.block)return "none";return pid==="C"?"cSit":isBack(f,pid)?"rbCheck":"go";}
@@ -242,11 +277,11 @@ function resolveKeys(c,f){
 }
 function fromConcept(M,c,f){
  const a=(resolveKeys(c,f)||[]).map(r=>({p:r.pid,r:r.rk,d:"M",x:false}));
- skillIds(f).forEach(id=>{if(!a.some(x=>x.p===id))a.push({p:id,r:defaultFor(M,f,id),d:"M",x:!M.block});});
+ skillIds(f,M).forEach(id=>{if(!a.some(x=>x.p===id))a.push({p:id,r:defaultFor(M,f,id),d:"M",x:!M.block});});
  return a;
 }
 function fillAssign(M,f,a){
- const ids=skillIds(f);const out=a.filter(x=>ids.includes(x.p));
+ const ids=skillIds(f,M);const out=a.filter(x=>ids.includes(x.p));
  ids.forEach(id=>{if(!out.some(x=>x.p===id))out.push({p:id,r:defaultFor(M,f,id),d:"M",x:!M.block});});
  return out;
 }
@@ -286,7 +321,7 @@ function fieldSVG(M,fm,main,extras,hi,click){
   s+=`<g opacity="${dim?0.18:1}" ${click?`data-act="hi" data-i="${i}" class="tap"`:""}><polyline points="${ptsStr(pts)}" fill="none" stroke="transparent" stroke-width="16"/><polyline points="${ptsStr(pts)}" fill="none" stroke="${c}" stroke-width="${hi===i?3.6:2.6}" ${i>=3?'stroke-dasharray="5 3"':""} stroke-linejoin="round" stroke-linecap="round"/><polygon points="${ptsStr(arrowPts(pts[pts.length-2],pts[pts.length-1]))}" fill="${c}"/></g>`;});
  if(g.ol)[-4.4,-2.2,0,2.2,4.4].forEach(x=>{s+=x===0?`<rect x="${g.px(x)-6}" y="${g.py(g.los)-6}" width="12" height="12" rx="2" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`:`<circle cx="${g.px(x)}" cy="${g.py(g.los)}" r="6.3" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`;});
  fm.players.forEach(p=>{const idx=main.findIndex(r=>r.pid===p.id);const on=idx>=0;const c=on?colorOf(idx):"#444";const cx=g.px(p.x),cy=g.py(p.y);
-  const shape=(p.id==="C"&&!g.ol)?`<rect x="${cx-7}" y="${cy-7}" width="14" height="14" rx="2" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`;
+  const shape=(p.id==="C"&&(!g.ol||M.noCenter))?`<rect x="${cx-7}" y="${cy-7}" width="14" height="14" rx="2" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`;
   s+=`<g opacity="${hi>=0&&on&&hi!==idx?0.4:1}" ${click&&on?`data-act="hi" data-i="${idx}" class="tap"`:""}>${shape}<text x="${cx}" y="${cy+0.5}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111">${p.id}</text></g>`;});
  return s+"</svg>";
 }
@@ -309,7 +344,7 @@ function encodeCode(M,plays){
 }
 function decodeCode(code){
  let s=code.trim().replace(/\s+/g,"");let mode="tackle";
- if(s.startsWith("FL1:")){mode="flag";s=s.slice(4);}else if(s.startsWith("PB1:"))s=s.slice(4);
+ if(s.startsWith("FL1:")){mode="flag";s=s.slice(4);}else if(s.startsWith("SV1:")){mode="seven";s=s.slice(4);}else if(s.startsWith("PB1:"))s=s.slice(4);
  const M=MODES[mode];const raw=JSON.parse(b64dec(s));if(!Array.isArray(raw))throw new Error("bad");
  const plays=[];
  raw.forEach(it=>{if(!it||typeof it.n!=="string"||!M.FORMS.some(f=>f.key===it.f)||!Array.isArray(it.a))return;
@@ -321,14 +356,16 @@ function decodeCode(code){
 
 // ---------- state ----------
 const newUI=M=>({men:"all",diff:"all",mine:false,ck:M.CONCEPTS[0].key,fk:"",hi:-1,editing:false,draft:null,pname:"",notes:"",editId:null,msg:"",fview:M.FORMS[0].key,tree:"2"});
-const UI={tackle:newUI(MODES.tackle),flag:newUI(MODES.flag)};
+const UI=Object.fromEntries(Object.keys(MODES).map(m=>[m,newUI(MODES[m])]));
+const ORDER=["tackle","flag","seven"].filter(m=>MODES[m]);
+const DEFNAME={tackle:"Tackle 11U",flag:"Flag",seven:"7v7"};
 let S={v:1,mode:"tackle",active:{},books:[]};
 let storageOK=true,lastSaved=null,toastMsg="";
 function newBook(mode,name){return {id:uid(),name,mode,team:"",plays:[]};}
 function load(){
- try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.books))S={v:1,mode:d.mode==="flag"?"flag":"tackle",active:d.active||{},books:d.books.filter(b=>b&&MODES[b.mode]&&Array.isArray(b.plays))};}}
+ try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.books))S={v:1,mode:MODES[d.mode]?d.mode:"tackle",active:d.active||{},books:d.books.filter(b=>b&&MODES[b.mode]&&Array.isArray(b.plays))};}}
  catch(e){storageOK=false;}
- ["tackle","flag"].forEach(m=>{if(!S.books.some(b=>b.mode===m))S.books.push(newBook(m,m==="tackle"?"Tackle 11U":"Flag"));
+ ORDER.forEach(m=>{if(!S.books.some(b=>b.mode===m))S.books.push(newBook(m,DEFNAME[m]));
   if(!S.books.some(b=>b.id===S.active[m]))S.active[m]=S.books.find(b=>b.mode===m).id;});
 }
 function persist(){
@@ -361,12 +398,13 @@ function render(){
  const autoName=`${dForm.short} ${ed&&U.draft.flip?"Left":"Right"} ${concept.name}`;
  const books=S.books.filter(b=>b.mode===S.mode);
  let h=`<header class="top"><div class="brand">Youth Pass Playbook Builder</div>
- <div class="seg big">${["tackle","flag"].map(m=>`<button data-act="mode" data-v="${m}" class="${S.mode===m?"on":""}">${MODES[m].label}</button>`).join("")}</div>
+ <div class="seg big">${ORDER.map(m=>`<button data-act="mode" data-v="${m}" class="${S.mode===m?"on":""}">${MODES[m].label}</button>`).join("")}</div>
  <div class="row"><label class="fld">Playbook<select data-chg="book">${books.map(b=>`<option value="${b.id}" ${b.id===B.id?"selected":""}>${esc(b.name)} (${b.plays.length})</option>`).join("")}</select></label>
  <button data-act="newbook">New</button><button data-act="renbook">Rename</button><button data-act="delbook">Delete</button></div>
  <div id="saved" class="saved"></div>
  <nav class="nav"><a href="#browser">Concepts</a><a href="#playbook">My playbook (${B.plays.length})</a><a href="#glance">All concepts</a><a href="#formations">Formations</a><a href="#tree">Route tree</a></nav></header><main>`;
  if(S.mode==="flag")h+=`<section class="card note"><h2>Flag rules notes</h2><p><b>Rules vary by league, so check yours.</b> Common NFL FLAG rules: 5 on 5, and everyone is eligible, including the center after the snap. The QB can't run the ball past the line, though a handoff is allowed (no center sneak). The QB has 7 seconds to throw; a handoff or pitch stops the clock. Up to 2 rushers start 7 yards off the ball. No-run zones sit 5 yards before midfield and the end zone. No blocking or screening, so mesh and switch routes cross close but never make contact. Field is 25 or 30 yards wide.</p></section>`;
+ if(S.mode==="seven")h+=`<section class="card note"><h2>7v7 rules notes</h2><p><b>Typical 7v7 passing-league rules. They vary by league, so check yours.</b> 7 on 7, counting the center/snapper. Passing only: no running plays, and the QB can't run past the line. The QB has about 4 seconds to throw (some leagues use 5). No blocking or screening. In most youth 7v7 leagues the center is not an eligible receiver and stays on the ball after the snap, unlike 5v5 flag. The field is usually about 40 yards long plus a 10-yard end zone, and the width varies (roughly 50 to 53 yards). Some leagues require at least one receiver on the line on each side of the center.</p></section>`;
  // browser
  h+=`<section id="browser" class="card"><h2>Concept browser</h2><p class="muted">Colored players run routes; ${M.block?"gray players block":"gray dashed routes are the other players' defaults"}. Tap a route to highlight it.</p>
  <div class="row wrap">
@@ -411,7 +449,7 @@ function render(){
   <button data-act="backup">Backup file (.json)</button>
   <label class="btn">Restore / import file<input type="file" accept=".json,.txt,application/json,text/plain" data-chg="file" hidden></label>
   <button data-act="copycode" ${B.plays.length?"":"disabled"}>Copy save code</button></div>
- <div class="row wrap"><label class="fld grow">Paste a save code (PB1: tackle or FL1: flag)<input id="pastecode" placeholder="PB1:... or FL1:..."></label><button data-act="pastecode">Import code</button></div>
+ <div class="row wrap"><label class="fld grow">Paste a save code (PB1: tackle, FL1: flag or SV1: 7v7)<input id="pastecode" placeholder="PB1:... FL1:... or SV1:..."></label><button data-act="pastecode">Import code</button></div>
  ${toastMsg?`<p class="msg">${esc(toastMsg)}</p>`:""}
  <div class="cards">${B.plays.map((p,i)=>{const b=build(M,p.f,p.flip,p.a);return `<div class="pcard"><h4>${i+1}. ${esc(p.name)}</h4>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}
   <p class="small">${esc(formOf(M,p.f).short)} ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</p><p class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</p>${p.notes?`<p class="small"><i>Notes: ${esc(p.notes)}</i></p>`:""}
@@ -422,7 +460,7 @@ function render(){
  const fv=formOf(M,U.fview);const fits=M.CONCEPTS.filter(c=>resolveKeys(c,fv));
  h+=`<section id="formations" class="card"><h2>Formations</h2><div class="two"><div><label class="fld">Formation<select data-chg="fview">${M.FORMS.map(f=>`<option value="${f.key}" ${f.key===fv.key?"selected":""}>${esc(f.name)}</option>`).join("")}</select></label>${fieldSVG(M,fv,[],[],-1,false)}</div>
  <div><dl class="props"><dt>Look</dt><dd>${esc(fv.look)}</dd><dt>Good for</dt><dd>${esc(fv.good)}</dd><dt>Concepts that fit</dt><dd>${fits.length} of ${M.CONCEPTS.length}: ${esc(fits.map(c=>c.name).join(", "))}</dd></dl>
- <p class="small muted">${M.block?"Letters: X split end, Z flanker, Y tight end or slot, H slot, F fullback, T or R running back, Q quarterback. Gray circles and the square are the line. Every formation keeps 7 on the line.":"Letters: C center (square, snaps then runs a route), Q quarterback, X Z H Y receivers, R running back. No line, so everyone but the QB goes out."} Plays are drawn to the right; use Flip in Customize to run them left.</p></div></div></section>`;
+ <p class="small muted">${M.block?"Letters: X split end, Z flanker, Y tight end or slot, H slot, F fullback, T or R running back, Q quarterback. Gray circles and the square are the line. Every formation keeps 7 on the line.":M.noCenter?"Letters: C center/snapper (square, snaps and stays), Q quarterback, X Z H Y W F receivers, R running back. The center is not a receiver in most 7v7 leagues, so it is not offered in the editor.":"Letters: C center (square, snaps then runs a route), Q quarterback, X Z H Y receivers, R running back. No line, so everyone but the QB goes out."} Plays are drawn to the right; use Flip in Customize to run them left.</p></div></div></section>`;
  const tr=M.TREE.find(r=>r.n===U.tree)||M.TREE[0];
  h+=`<section id="tree" class="card"><h2>Route tree</h2><div class="two"><div><label class="fld">Route<select data-chg="tree">${M.TREE.map(r=>`<option value="${r.n}" ${r.n===tr.n?"selected":""}>${r.n} · ${esc(r.name)}</option>`).join("")}</select></label>${treeSVG(M,tr.n)}<p>${esc(tr.depth)}. ${esc(tr.cue)}</p></div>
  <div class="tbl"><table><thead><tr><th>#</th><th>Route</th><th>Depth</th><th>Cue</th></tr></thead><tbody>${M.TREE.map(r=>`<tr><td>${r.n}</td><td>${esc(r.name)}</td><td>${esc(r.depth)}</td><td>${esc(r.cue)}</td></tr>`).join("")}</tbody></table><p class="small muted">Odd numbers break outside, even break inside. Numbering varies by program.</p></div></div></section></main>`;
@@ -462,7 +500,7 @@ function drawFieldPDF(pdf,M,b,ox,oy,w){
  const rad=7*s;
  if(g.ol)[-4.4,-2.2,0,2.2,4.4].forEach(x=>{const c=T(g.px(x),g.py(g.los));pdf.stroke("#444444",0.7);pdf.fill("#e8e8e8");if(x===0)pdf.rect(c[0]-6*s,c[1]-6*s,12*s,12*s,"B");else pdf.circle(c[0],c[1],6.3*s,"B");});
  b.fm.players.forEach(p=>{const idx=b.main.findIndex(r=>r.pid===p.id);const on=idx>=0;const c=T(g.px(p.x),g.py(p.y));pdf.stroke(on?colorOf(idx):"#333333",on?1.6:0.7);pdf.fill("#ffffff");
-  if(p.id==="C"&&!g.ol)pdf.rect(c[0]-rad,c[1]-rad,2*rad,2*rad,"B");else pdf.circle(c[0],c[1],rad,"B");pdf.fill("#000000");pdf.text(c[0],c[1]+2.3,p.id,"B",6.5,"c");});
+  if(p.id==="C"&&(!g.ol||M.noCenter))pdf.rect(c[0]-rad,c[1]-rad,2*rad,2*rad,"B");else pdf.circle(c[0],c[1],rad,"B");pdf.fill("#000000");pdf.text(c[0],c[1]+2.3,p.id,"B",6.5,"c");});
  return h;
 }
 function pdfFile(){const M=M_(),B=book();const str=makePDF(M,B);const name=`${(B.team||B.name||"playbook").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"playbook"}_${M.key}_playbook.pdf`;return {blob:new Blob([str],{type:"application/pdf"}),name};}
@@ -500,9 +538,9 @@ function act(a,el){
    render();$("#browser").scrollIntoView({behavior:"smooth"});return;}
   case "delplay":{const p=B.plays.find(q=>q.id===el.dataset.id);if(!p||!confirm(`Delete "${p.name}"?`))return;B.plays=B.plays.filter(q=>q.id!==p.id);if(U.editId===p.id){U.editId=null;U.msg="Play deleted. Your edits are still in the editor.";}persist();break;}
   case "up":case "down":{const i=B.plays.findIndex(q=>q.id===el.dataset.id);const j=a==="up"?i-1:i+1;if(i<0||j<0||j>=B.plays.length)break;[B.plays[i],B.plays[j]]=[B.plays[j],B.plays[i]];persist();break;}
-  case "newbook":{const n=prompt("Name for the new playbook:",S.mode==="tackle"?"Tackle 11U":"Flag");if(!n)return;const nb=newBook(S.mode,n.trim());S.books.push(nb);S.active[S.mode]=nb.id;persist();break;}
+  case "newbook":{const n=prompt("Name for the new playbook:",DEFNAME[S.mode]);if(!n)return;const nb=newBook(S.mode,n.trim());S.books.push(nb);S.active[S.mode]=nb.id;persist();break;}
   case "renbook":{const n=prompt("Rename playbook:",B.name);if(!n)return;B.name=n.trim();persist();break;}
-  case "delbook":{if(!confirm(`Delete the playbook "${B.name}" and its ${B.plays.length} plays? Make a backup file first if unsure.`))return;S.books=S.books.filter(b=>b.id!==B.id);if(!S.books.some(b=>b.mode===S.mode))S.books.push(newBook(S.mode,S.mode==="tackle"?"Tackle 11U":"Flag"));S.active[S.mode]=S.books.find(b=>b.mode===S.mode).id;persist();break;}
+  case "delbook":{if(!confirm(`Delete the playbook "${B.name}" and its ${B.plays.length} plays? Make a backup file first if unsure.`))return;S.books=S.books.filter(b=>b.id!==B.id);if(!S.books.some(b=>b.mode===S.mode))S.books.push(newBook(S.mode,DEFNAME[S.mode]));S.active[S.mode]=S.books.find(b=>b.mode===S.mode).id;persist();break;}
   case "pdf":{const f=pdfFile();download(f.blob,f.name);toast(`PDF downloaded: ${f.name}. Email, text or print it from your downloads.`);break;}
   case "sharepdf":{const f=pdfFile();const file=new File([f.blob],f.name,{type:"application/pdf"});
    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:f.name}).catch(()=>{});}else{download(f.blob,f.name);toast("Sharing isn't available here, so the PDF was downloaded instead.");}break;}
@@ -517,7 +555,7 @@ function act(a,el){
 function importCode(code){
  try{const r=decodeCode(code);if(!r.plays.length){toast("That code had no plays in it.");return;}
   S.mode=r.mode;const B=book();B.plays.push(...r.plays);persist();toast(`Imported ${r.plays.length} play(s) into ${B.name} (${MODES[r.mode].label}).`);}
- catch(e){toast("That code could not be read. Paste the whole code, starting with PB1: or FL1:.");}
+ catch(e){toast("That code could not be read. Paste the whole code, starting with PB1:, FL1: or SV1:.");}
 }
 function importFile(text){
  try{const d=JSON.parse(text);if(!d||!Array.isArray(d.books))throw 0;let n=0;
@@ -537,7 +575,7 @@ document.addEventListener("change",e=>{const el=e.target;const k=el.getAttribute
   case "mine":U.mine=el.checked;break;
   case "concept":Object.assign(U,{ck:el.value,fk:"",hi:-1,editing:false,editId:null,msg:""});break;
   case "form":U.fk=el.value;U.hi=-1;break;
-  case "dform":{const nf=formOf(M,el.value);const ids=skillIds(nf);
+  case "dform":{const nf=formOf(M,el.value);const ids=skillIds(nf,M);
    const kept=U.draft.a.filter(x=>ids.includes(x.p)).map(x=>validFor(M,nf,x.p,x.r)?x:{...x,r:defaultFor(M,nf,x.p),x:!M.block});
    U.draft={...U.draft,f:el.value,a:fillAssign(M,nf,kept)};U.hi=-1;break;}
   case "flip":U.draft.flip=el.checked;U.hi=-1;break;
