@@ -46,6 +46,8 @@ textarea{resize:vertical}.chk{display:flex;align-items:center;gap:6px;font-size:
  .pc .field{margin:4px 0}
 }
 @media(max-width:700px){.top{position:static}.brand{flex-basis:100%}main{padding:8px}.card{padding:12px}}
+
+.dragfield{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.dragh{cursor:grab}.hintrow{align-items:center;margin:2px 0 6px}
 </style></head><body><div id="app"></div><div id="print-area"></div>
 <script>
 "use strict";
@@ -165,10 +167,10 @@ const F_TREE=[
 
 const MODES={
 tackle:{key:"tackle",label:"Tackle 11-man",prefix:"PB1:",RT:T_RT,REC:T_REC,BACK:T_BACK,CENTER:null,FORMS:T_FORMS,CONCEPTS:T_CONCEPTS,TREE:T_TREE,maxd:25,block:true,title:"Pass Playbook (Tackle)",
- g:{vw:360,vh:256,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>195-y*6.5,yards:[5,10,15,20,25],maxTick:25,hash:8.9,rush:0,ol:true,los:-0.7},
+ g:{vw:360,vh:256,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>195-y*6.5,yards:[5,10,15,20,25],maxTick:25,hash:8.9,rush:0,ol:true,los:-0.7,kx:6.5,y0:195,ky:6.5,xmax:25,ymin:-8},
  tg:{tx:x=>150+x*9,ty:y=>226-y*8.4,yards:[5,10,15,20],ry:-0.7}},
 flag:{key:"flag",label:"5v5 Flag",prefix:"FL1:",RT:F_RT,REC:F_REC,BACK:F_BACK,CENTER:F_CENTER,FORMS:F_FORMS,CONCEPTS:F_CONCEPTS,TREE:F_TREE,maxd:17,block:false,title:"5v5 Flag Pass Playbook",
- g:{vw:360,vh:266,px:x=>180+Math.max(-15,Math.min(15,x))*11.4,py:y=>200-y*10.5,yards:[5,10,15],maxTick:17,hash:0,rush:7,ol:false,los:-0.5},
+ g:{vw:360,vh:266,px:x=>180+Math.max(-15,Math.min(15,x))*11.4,py:y=>200-y*10.5,yards:[5,10,15],maxTick:17,hash:0,rush:7,ol:false,los:-0.5,kx:11.4,y0:200,ky:10.5,xmax:14.5,ymin:-5},
  tg:{tx:x=>150+x*12,ty:y=>222-y*12,yards:[5,10,15],ry:-0.5}}};
 
 // ---------------- 7v7 ----------------
@@ -203,7 +205,7 @@ const S_CONCEPTS=F_CONCEPTS.map(c=>{const n=JSON.parse(JSON.stringify(c));
  return n;});
 
 MODES.seven={key:"seven",label:"7v7",prefix:"SV1:",RT:S_RT,REC:S_REC,BACK:S_BACK,CENTER:null,noCenter:true,FORMS:S_FORMS,CONCEPTS:S_CONCEPTS,TREE:F_TREE,maxd:22,block:false,title:"7v7 Pass Playbook",
- g:{vw:360,vh:262,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>200-y*8.2,yards:[5,10,15,20],maxTick:22,hash:6.7,rush:0,ol:false,los:-0.5},
+ g:{vw:360,vh:262,px:x=>180+Math.max(-26,Math.min(26,x))*6.5,py:y=>200-y*8.2,yards:[5,10,15,20],maxTick:22,hash:6.7,rush:0,ol:false,los:-0.5,kx:6.5,y0:200,ky:8.2,xmax:25,ymin:-6.5},
  tg:{tx:x=>150+x*9,ty:y=>224-y*8.6,yards:[5,10,15,20],ry:-0.5}};
 // Minimal vector PDF writer (Helvetica core fonts, WinAnsi). No dependencies.
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
@@ -290,13 +292,30 @@ function scaleRoute(M,def,d){
  const k=d==="S"?0.65:1.4;
  return {name:`${def[0]} · ${d==="S"?"short":"deep"}`,pts:def[1].map(q=>[q[0],q[1]>0?Math.min(M.maxd,q[1]*k):q[1]])};
 }
-function build(M,fk,flip,a){
- const f=formOf(M,fk);
- const fm=flip?{...f,players:f.players.map(p=>({...p,x:-p.x}))}:f;
+// ---------- alignment (custom receiver positions; stored in un-flipped field coordinates) ----------
+const canDrag=p=>p.id!=="Q"&&p.id!=="C";
+function clampPos(M,x,y){const g=M.g;
+ x=Math.max(-g.xmax,Math.min(g.xmax,x));y=Math.max(g.ymin,Math.min(g.los,y));
+ if(g.ol&&y>-1.5&&Math.abs(x)<5.6)x=(x<0?-1:1)*5.6;
+ return [Math.round(x*10)/10,Math.round(y*10)/10];}
+function cleanAl(M,fk,al){const f=formOf(M,fk),out={};if(!al||typeof al!=="object")return out;
+ f.players.forEach(p=>{if(!canDrag(p))return;const v=al[p.id];
+  if(Array.isArray(v)&&Number.isFinite(Number(v[0]))&&Number.isFinite(Number(v[1]))){const c=clampPos(M,Number(v[0]),Number(v[1]));
+   if(Math.abs(c[0]-p.x)>0.05||Math.abs(c[1]-p.y)>0.05)out[p.id]=c;}});
+ return out;}
+const alCount=al=>Object.keys(al||{}).length;
+function build(M,fk,flip,a,al){
+ const f=formOf(M,fk);al=al||{};
+ const def={};f.players.forEach(p=>def[p.id]=p);
+ const players=f.players.map(p=>{const c=al[p.id];const q=c&&canDrag(p)?{...p,x:c[0],y:c[1]}:p;return flip?{...q,x:-q.x}:q;});
+ const fm={...f,players};
  const all=a.filter(x=>x.r!=="none"&&M.RT[x.r]&&fm.players.some(p=>p.id===x.p)).map(x=>{
-  const p=fm.players.find(q=>q.id===x.p);const mid=x.p==="C"||isBack(fm,x.p);
-  const side=mid?(flip?-1:1):(p.x<0?-1:1);
-  return {pid:x.p,side,route:scaleRoute(M,M.RT[x.r],x.d),extra:!!x.x};});
+  const p=fm.players.find(q=>q.id===x.p);const d0=def[x.p];const mid=x.p==="C"||isBack(fm,x.p);
+  const dside=((flip?-d0.x:d0.x)<0)?-1:1;
+  const side=mid?(flip?-1:1):(p.x<-1?-1:p.x>1?1:dside);
+  let rt=scaleRoute(M,M.RT[x.r],x.d);
+  if(isBack(fm,x.p)){const dy=d0?p.y-d0.y:0;if(Math.abs(dy)>0.01)rt={name:rt.name,pts:rt.pts.map(q=>[q[0],q[1]<=0?q[1]+dy:q[1]])};}
+  return {pid:x.p,side,route:rt,extra:!!x.x};});
  return {fm,main:all.filter(r=>!r.extra),extras:all.filter(r=>r.extra)};
 }
 const routeList=rs=>rs.map(r=>`${r.pid}: ${r.route.name}`).join(" · ");
@@ -306,8 +325,10 @@ function arrowPts(a,b){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),L=7,W=3.6;const
 const ptsStr=pts=>pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
 
 // ---------- SVG ----------
-function fieldSVG(M,fm,main,extras,hi,click){
- const g=M.g;let s=`<svg viewBox="0 0 ${g.vw} ${g.vh}" class="field" role="img" aria-label="${esc(fm.name)} diagram">`;
+function fieldSVG(M,fm,main,extras,hi,click,drag,dragId){
+ const g=M.g;return `<svg viewBox="0 0 ${g.vw} ${g.vh}" class="field${drag?" dragfield":""}" ${drag?'data-field="1"':""} role="img" aria-label="${esc(fm.name)} diagram">${fieldInner(M,fm,main,extras,hi,click,drag,dragId)}</svg>`;}
+function fieldInner(M,fm,main,extras,hi,click,drag,dragId){
+ const g=M.g;let s="";
  s+=`<rect x="4" y="4" width="${g.vw-8}" height="${g.vh-8}" rx="10" fill="#f7f8f5" stroke="#d9d9d9"/>`;
  g.yards.forEach(d=>{s+=`<line x1="9" x2="${g.vw-9}" y1="${g.py(d)}" y2="${g.py(d)}" stroke="#dcdcdc"/><text x="13" y="${g.py(d)-3}" font-size="8" fill="#888">${d}</text>`;});
  for(let d=1;d<=g.maxTick;d++){if(d%5===0)continue;
@@ -321,9 +342,12 @@ function fieldSVG(M,fm,main,extras,hi,click){
   s+=`<g opacity="${dim?0.18:1}" ${click?`data-act="hi" data-i="${i}" class="tap"`:""}><polyline points="${ptsStr(pts)}" fill="none" stroke="transparent" stroke-width="16"/><polyline points="${ptsStr(pts)}" fill="none" stroke="${c}" stroke-width="${hi===i?3.6:2.6}" ${i>=3?'stroke-dasharray="5 3"':""} stroke-linejoin="round" stroke-linecap="round"/><polygon points="${ptsStr(arrowPts(pts[pts.length-2],pts[pts.length-1]))}" fill="${c}"/></g>`;});
  if(g.ol)[-4.4,-2.2,0,2.2,4.4].forEach(x=>{s+=x===0?`<rect x="${g.px(x)-6}" y="${g.py(g.los)-6}" width="12" height="12" rx="2" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`:`<circle cx="${g.px(x)}" cy="${g.py(g.los)}" r="6.3" fill="#e6e6e6" stroke="#555" stroke-width="1.2"/>`;});
  fm.players.forEach(p=>{const idx=main.findIndex(r=>r.pid===p.id);const on=idx>=0;const c=on?colorOf(idx):"#444";const cx=g.px(p.x),cy=g.py(p.y);
+  const dg=drag&&canDrag(p);
   const shape=(p.id==="C"&&(!g.ol||M.noCenter))?`<rect x="${cx-7}" y="${cy-7}" width="14" height="14" rx="2" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="${c}" stroke-width="${on?2.4:1.2}"/>`;
-  s+=`<g opacity="${hi>=0&&on&&hi!==idx?0.4:1}" ${click&&on?`data-act="hi" data-i="${idx}" class="tap"`:""}>${shape}<text x="${cx}" y="${cy+0.5}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111">${p.id}</text></g>`;});
- return s+"</svg>";
+  const ring=dg&&dragId===p.id?`<circle cx="${cx}" cy="${cy}" r="13" fill="rgba(31,95,214,.14)" stroke="#1f5fd6" stroke-width="1.6" stroke-dasharray="3 2"/>`:"";
+  const hit=dg?`<circle cx="${cx}" cy="${cy}" r="19" fill="transparent"/>`:"";
+  s+=`<g opacity="${hi>=0&&on&&hi!==idx?0.4:1}" ${click&&on?`data-act="hi" data-i="${idx}"`:""} class="${dg?"dragh":click&&on?"tap":""}" ${dg?`data-drag="${p.id}" style="touch-action:none"`:""}>${hit}${ring}${shape}<text x="${cx}" y="${cy+0.5}" font-size="7.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" pointer-events="none">${p.id}</text></g>`;});
+ return s;
 }
 function treeSVG(M,sel){
  const t=M.tg;let s=`<svg viewBox="0 0 300 245" class="field" role="img" aria-label="Route tree"><rect x="4" y="4" width="292" height="237" rx="10" fill="#f7f8f5" stroke="#d9d9d9"/>`;
@@ -339,7 +363,7 @@ function treeSVG(M,sel){
 function b64enc(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin);}
 function b64dec(s){return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));}
 function encodeCode(M,plays){
- const arr=plays.map(p=>({n:p.name,f:p.f,l:p.flip?1:0,c:p.c,a:(M.block?p.a.filter(x=>x.r!=="none").map(x=>[x.p,x.r,x.d]):p.a.map(x=>[x.p,x.r,x.d,x.x?1:0])),t:p.notes||""}));
+ const arr=plays.map(p=>({n:p.name,f:p.f,l:p.flip?1:0,c:p.c,a:(M.block?p.a.filter(x=>x.r!=="none").map(x=>[x.p,x.r,x.d]):p.a.map(x=>[x.p,x.r,x.d,x.x?1:0])),t:p.notes||"",...(alCount(cleanAl(M,p.f,p.al))?{g:cleanAl(M,p.f,p.al)}:{})}));
  return M.prefix+b64enc(JSON.stringify(arr));
 }
 function decodeCode(code){
@@ -350,12 +374,12 @@ function decodeCode(code){
  raw.forEach(it=>{if(!it||typeof it.n!=="string"||!M.FORMS.some(f=>f.key===it.f)||!Array.isArray(it.a))return;
   const f=formOf(M,it.f);const a=[];
   it.a.forEach(x=>{if(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string"&&M.RT[x[1]])a.push({p:x[0],r:x[1],d:x[2]==="S"||x[2]==="D"?x[2]:"M",x:x[3]===1});});
-  plays.push({id:uid(),name:it.n,f:it.f,flip:it.l===1,c:M.CONCEPTS.some(c=>c.key===it.c)?it.c:M.CONCEPTS[0].key,a:fillAssign(M,f,a),notes:typeof it.t==="string"?it.t:""});});
+  plays.push({id:uid(),name:it.n,f:it.f,flip:it.l===1,c:M.CONCEPTS.some(c=>c.key===it.c)?it.c:M.CONCEPTS[0].key,a:fillAssign(M,f,a),notes:typeof it.t==="string"?it.t:"",al:cleanAl(M,it.f,it.g)});});
  return {mode,plays};
 }
 
 // ---------- state ----------
-const newUI=M=>({men:"all",diff:"all",mine:false,ck:M.CONCEPTS[0].key,fk:"",hi:-1,editing:false,draft:null,pname:"",notes:"",editId:null,msg:"",fview:M.FORMS[0].key,tree:"2"});
+const newUI=M=>({men:"all",diff:"all",mine:false,ck:M.CONCEPTS[0].key,fk:"",hi:-1,editing:false,draft:null,pname:"",notes:"",editId:null,msg:"",fview:M.FORMS[0].key,tree:"2",al:{},dragId:null});
 const UI=Object.fromEntries(Object.keys(MODES).map(m=>[m,newUI(MODES[m])]));
 const ORDER=["tackle","flag","seven"].filter(m=>MODES[m]);
 const DEFNAME={tackle:"Tackle 11U",flag:"Flag",seven:"7v7"};
@@ -394,7 +418,7 @@ function render(){
  const {M,U,B,list,concept,compat,form}=current();
  const ed=U.editing&&U.draft;
  const dForm=ed?formOf(M,U.draft.f):form;
- const shown=ed?build(M,U.draft.f,U.draft.flip,U.draft.a):build(M,form.key,false,fromConcept(M,concept,form));
+ const shown=ed?build(M,U.draft.f,U.draft.flip,U.draft.a,U.al):build(M,form.key,false,fromConcept(M,concept,form),U.al);
  const autoName=`${dForm.short} ${ed&&U.draft.flip?"Left":"Right"} ${concept.name}`;
  const books=S.books.filter(b=>b.mode===S.mode);
  let h=`<header class="top"><div class="brand">Youth Pass Playbook Builder</div>
@@ -416,7 +440,8 @@ function render(){
   <div class="row wrap"><label class="fld">Concept<select data-chg="concept">${(list.length?list:[concept]).map(c=>`<option value="${c.key}" ${c.key===concept.key?"selected":""}>${esc(c.name)} · ${c.men}-man · ${c.diff}</option>`).join("")}</select></label>
   <label class="fld">Formation<select data-chg="${ed?"dform":"form"}">${(ed?M.FORMS:compat).map(f=>`<option value="${f.key}" ${f.key===dForm.key?"selected":""}>${esc(f.name)}${!ed&&f.key===concept.base?" (base)":""}</option>`).join("")}</select></label></div>
   <div class="legend">${shown.main.map((r,i)=>`<span><i style="background:${colorOf(i)}"></i>${esc(r.pid+": "+r.route.name)}</span>`).join("")}</div>
-  ${fieldSVG(M,shown.fm,shown.main,shown.extras,U.hi,true)}
+  ${fieldSVG(M,shown.fm,shown.main,shown.extras,U.hi,true,true,U.dragId)}
+  <div class="row wrap hintrow"><span class="muted small">Drag receivers on the field to adjust alignment (closer together, wider, or off the line).</span>${alCount(U.al)?`<button class="sm" data-act="resetal">Reset alignment</button>`:""}</div>
   ${shown.extras.length?`<p class="muted small">Others: ${esc(routeList(shown.extras))}</p>`:""}
   ${shown.main.length?`<div class="seg">${[["-1","All"],...shown.main.map((r,i)=>[String(i),r.pid])].map(([v,l])=>`<button data-act="hi" data-i="${v}" class="${String(U.hi)===v?"on":""}">${esc(l)}</button>`).join("")}</div>`:""}
  </div><div>`;
@@ -451,7 +476,7 @@ function render(){
   <button data-act="copycode" ${B.plays.length?"":"disabled"}>Copy save code</button></div>
  <div class="row wrap"><label class="fld grow">Paste a save code (PB1: tackle, FL1: flag or SV1: 7v7)<input id="pastecode" placeholder="PB1:... FL1:... or SV1:..."></label><button data-act="pastecode">Import code</button></div>
  ${toastMsg?`<p class="msg">${esc(toastMsg)}</p>`:""}
- <div class="cards">${B.plays.map((p,i)=>{const b=build(M,p.f,p.flip,p.a);return `<div class="pcard"><h4>${i+1}. ${esc(p.name)}</h4>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}
+ <div class="cards">${B.plays.map((p,i)=>{const b=build(M,p.f,p.flip,p.a,p.al);return `<div class="pcard"><h4>${i+1}. ${esc(p.name)}</h4>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}
   <p class="small">${esc(formOf(M,p.f).short)} ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</p><p class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</p>${p.notes?`<p class="small"><i>Notes: ${esc(p.notes)}</i></p>`:""}
   <div class="row wrap"><button data-act="editplay" data-id="${p.id}">Edit / rename</button><button data-act="delplay" data-id="${p.id}">Delete</button><button data-act="up" data-id="${p.id}" ${i===0?"disabled":""} aria-label="Move up">↑</button><button data-act="down" data-id="${p.id}" ${i===B.plays.length-1?"disabled":""} aria-label="Move down">↓</button></div></div>`;}).join("")}</div>
  </section>`;
@@ -476,7 +501,7 @@ function makePDF(M,B){
   pdf.stroke("#000000",1.5);pdf.line(mg,mg+22,W-mg,mg+22);
   pg.forEach((p,k)=>{n++;const x=mg+(k%2)*(cw+gap),top=mg+34+Math.floor(k/2)*(ch+gap);
    pdf.stroke("#999999",0.8);pdf.rrect(x,top,cw,ch,6,"S");
-   const b=build(M,p.f,p.flip,p.a);const pad=8,iw=cw-2*pad;let y=top+pad+12;
+   const b=build(M,p.f,p.flip,p.a,p.al);const pad=8,iw=cw-2*pad;let y=top+pad+12;
    pdf.fill("#000000");pdf.text(x+pad,y,`${n}. ${p.name}`.slice(0,64),"B",12);y+=12;
    pdf.text(x+pad,y,`${formOf(M,p.f).name} · ${p.flip?"Left":"Right"} · from ${conceptOf(M,p.c).name}`,"R",8);y+=6;
    const fh=drawFieldPDF(pdf,M,b,x+pad,y,iw);y+=fh+12;
@@ -508,7 +533,7 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 
 // ---------- print ----------
 function doPrint(){const M=M_(),B=book();const pages=[];for(let i=0;i<B.plays.length;i+=4)pages.push(B.plays.slice(i,i+4));
- $("#print-area").innerHTML=pages.map((pg,pi)=>`<div class="ppage"><div class="phead"><b>${esc(B.team||B.name)} · ${esc(M.title)}</b><span>Page ${pi+1} of ${pages.length}</span></div><div class="pgrid">${pg.map((p,k)=>{const b=build(M,p.f,p.flip,p.a);return `<div class="pc"><b>${pi*4+k+1}. ${esc(p.name)}</b><div class="small">${esc(formOf(M,p.f).name)} · ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</div>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}<div class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</div>${p.notes?`<div class="small"><i>Notes: ${esc(p.notes)}</i></div>`:""}</div>`;}).join("")}</div></div>`).join("");
+ $("#print-area").innerHTML=pages.map((pg,pi)=>`<div class="ppage"><div class="phead"><b>${esc(B.team||B.name)} · ${esc(M.title)}</b><span>Page ${pi+1} of ${pages.length}</span></div><div class="pgrid">${pg.map((p,k)=>{const b=build(M,p.f,p.flip,p.a,p.al);return `<div class="pc"><b>${pi*4+k+1}. ${esc(p.name)}</b><div class="small">${esc(formOf(M,p.f).name)} · ${p.flip?"Left":"Right"} · from ${esc(conceptOf(M,p.c).name)}</div>${fieldSVG(M,b.fm,b.main,b.extras,-1,false)}<div class="small">${esc(routeList([...b.main,...b.extras])||"All players block")}</div>${p.notes?`<div class="small"><i>Notes: ${esc(p.notes)}</i></div>`:""}</div>`;}).join("")}</div></div>`).join("");
  window.print();}
 
 // ---------- actions ----------
@@ -523,18 +548,19 @@ function act(a,el){
   case "diff":U.diff=v;U.hi=-1;break;
   case "hi":{const i=Number(el.getAttribute("data-i"));U.hi=(U.hi===i&&el.tagName.toLowerCase()==="g")?-1:i;break;}
   case "tree":U.tree=v;break;
-  case "view":Object.assign(U,{men:"all",diff:"all",mine:false,ck:v,fk:"",hi:-1,editing:false,editId:null,msg:""});render();$("#browser").scrollIntoView({behavior:"smooth"});return;
+  case "view":Object.assign(U,{men:"all",diff:"all",mine:false,ck:v,fk:"",hi:-1,editing:false,editId:null,msg:"",al:{}});render();$("#browser").scrollIntoView({behavior:"smooth"});return;
   case "customize":U.draft={f:form.key,flip:false,a:fromConcept(M,concept,form)};Object.assign(U,{pname:"",notes:"",editId:null,editing:true,hi:-1,msg:""});break;
-  case "quicksave":B.plays.push({id:uid(),name:`${form.short} Right ${concept.name}`,f:form.key,flip:false,c:concept.key,a:fromConcept(M,concept,form),notes:""});U.msg=`Saved "${form.short} Right ${concept.name}" to ${B.name}.`;persist();break;
+  case "quicksave":B.plays.push({id:uid(),name:`${form.short} Right ${concept.name}`,f:form.key,flip:false,c:concept.key,a:fromConcept(M,concept,form),notes:"",al:cleanAl(M,form.key,U.al)});U.msg=`Saved "${form.short} Right ${concept.name}" to ${B.name}.`;persist();break;
   case "depth":U.draft.a=U.draft.a.map(x=>x.p===el.dataset.p?{...x,d:v}:x);break;
-  case "reset":{const df=formOf(M,U.draft.f);const f=resolveKeys(concept,df)?df:form;U.draft={f:f.key,flip:false,a:fromConcept(M,concept,f)};U.hi=-1;U.msg="Routes reset to the original concept.";break;}
+  case "reset":{const df=formOf(M,U.draft.f);const f=resolveKeys(concept,df)?df:form;U.draft={f:f.key,flip:false,a:fromConcept(M,concept,f)};U.al={};U.hi=-1;U.msg="Routes and alignment reset to the original concept.";break;}
+  case "resetal":U.al={};U.hi=-1;break;
   case "done":U.editing=false;U.editId=null;U.hi=-1;U.msg="";break;
   case "save":case "savenew":{const asNew=a==="savenew";const dForm=formOf(M,U.draft.f);const name=U.pname.trim()||`${dForm.short} ${U.draft.flip?"Left":"Right"} ${concept.name}`;
-   const id=U.editId&&!asNew?U.editId:uid();const play={id,name,f:U.draft.f,flip:U.draft.flip,c:concept.key,a:U.draft.a.map(x=>({...x})),notes:U.notes.trim()};
+   const id=U.editId&&!asNew?U.editId:uid();const play={id,name,f:U.draft.f,flip:U.draft.flip,c:concept.key,a:U.draft.a.map(x=>({...x})),notes:U.notes.trim(),al:cleanAl(M,U.draft.f,U.al)};
    const i=B.plays.findIndex(p=>p.id===id);if(i>=0&&!asNew)B.plays[i]=play;else B.plays.push(play);
    U.msg=(i>=0&&!asNew?"Updated":"Saved")+` "${name}" in ${B.name}.`;U.editId=id;U.pname=name;persist();break;}
   case "editplay":{const p=B.plays.find(q=>q.id===el.dataset.id);if(!p)break;const f=formOf(M,p.f);
-   Object.assign(U,{men:"all",diff:"all",mine:false,ck:p.c,fk:"",hi:-1,editing:true,editId:p.id,pname:p.name,notes:p.notes||"",draft:{f:p.f,flip:p.flip,a:fillAssign(M,f,p.a.map(x=>({...x})))},msg:`Editing "${p.name}". Change anything, then Update play.`});
+   Object.assign(U,{men:"all",diff:"all",mine:false,ck:p.c,fk:"",hi:-1,editing:true,editId:p.id,pname:p.name,notes:p.notes||"",draft:{f:p.f,flip:p.flip,a:fillAssign(M,f,p.a.map(x=>({...x})))},al:cleanAl(M,p.f,p.al),msg:`Editing "${p.name}". Change anything, then Update play.`});
    render();$("#browser").scrollIntoView({behavior:"smooth"});return;}
   case "delplay":{const p=B.plays.find(q=>q.id===el.dataset.id);if(!p||!confirm(`Delete "${p.name}"?`))return;B.plays=B.plays.filter(q=>q.id!==p.id);if(U.editId===p.id){U.editId=null;U.msg="Play deleted. Your edits are still in the editor.";}persist();break;}
   case "up":case "down":{const i=B.plays.findIndex(q=>q.id===el.dataset.id);const j=a==="up"?i-1:i+1;if(i<0||j<0||j>=B.plays.length)break;[B.plays[i],B.plays[j]]=[B.plays[j],B.plays[i]];persist();break;}
@@ -560,7 +586,7 @@ function importCode(code){
 function importFile(text){
  try{const d=JSON.parse(text);if(!d||!Array.isArray(d.books))throw 0;let n=0;
   d.books.forEach(b=>{if(!b||!MODES[b.mode]||!Array.isArray(b.plays))return;const M=MODES[b.mode];
-   const plays=b.plays.filter(p=>p&&M.FORMS.some(f=>f.key===p.f)).map(p=>({id:uid(),name:String(p.name||"Play"),f:p.f,flip:!!p.flip,c:M.CONCEPTS.some(c=>c.key===p.c)?p.c:M.CONCEPTS[0].key,a:fillAssign(M,formOf(M,p.f),(p.a||[]).filter(x=>x&&M.RT[x.r]||x&&x.r==="none")),notes:String(p.notes||"")}));
+   const plays=b.plays.filter(p=>p&&M.FORMS.some(f=>f.key===p.f)).map(p=>({id:uid(),name:String(p.name||"Play"),f:p.f,flip:!!p.flip,c:M.CONCEPTS.some(c=>c.key===p.c)?p.c:M.CONCEPTS[0].key,a:fillAssign(M,formOf(M,p.f),(p.a||[]).filter(x=>x&&M.RT[x.r]||x&&x.r==="none")),notes:String(p.notes||""),al:cleanAl(M,p.f,p.al)}));
    const ex=S.books.find(x=>x.id===b.id)||S.books.find(x=>x.mode===b.mode&&x.name===String(b.name||""));
    if(ex){const have=new Set(ex.plays.map(p=>p.name+"|"+p.f));plays.forEach(p=>{if(!have.has(p.name+"|"+p.f)){ex.plays.push(p);n++;}});}
    else{S.books.push({id:b.id||uid(),name:String(b.name||"Imported"),mode:b.mode,team:String(b.team||""),plays});n+=plays.length;}});
@@ -568,16 +594,46 @@ function importFile(text){
  catch(e){if(/^(PB1:|FL1:)/.test(text.trim()))importCode(text);else toast("That file is not a playbook backup.");}
  render();
 }
+let drag=null,suppressClick=false,touchTap=null;
+function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return [0,0];const r=pt.matrixTransform(m.inverse());return [r.x,r.y];}
+function currentShown(){const {M,U,form,concept}=current();const ed=U.editing&&U.draft;
+ return {M,U,ed,flip:ed?U.draft.flip:false,shown:ed?build(M,U.draft.f,U.draft.flip,U.draft.a,U.al):build(M,form.key,false,fromConcept(M,concept,form),U.al)};}
+document.addEventListener("pointerdown",e=>{
+ const h=e.target.closest&&e.target.closest("[data-drag]");if(!h)return;if(e.pointerType==="mouse"&&e.button!==0)return;
+ const svg=h.closest("svg[data-field]");if(!svg)return;const c=currentShown();const pid=h.getAttribute("data-drag");
+ const p=c.shown.fm.players.find(q=>q.id===pid);if(!p)return;const pt=svgPt(svg,e);const g=c.M.g;
+ drag={pid,svg,id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false,ox:pt[0]-g.px(p.x),oy:pt[1]-g.py(p.y)};
+});
+document.addEventListener("pointermove",e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;drag.moved=true;try{drag.svg.setPointerCapture(e.pointerId);}catch(_){}U_().dragId=drag.pid;}
+ e.preventDefault();
+ const c=currentShown(),g=c.M.g,pt=svgPt(drag.svg,e);
+ let x=(pt[0]-drag.ox-180)/g.kx,y=(g.y0-(pt[1]-drag.oy))/g.ky;
+ x=Math.round(x*2)/2;y=Math.round(y*2)/2;if(y>g.los-0.6)y=g.los;
+ if(c.flip)x=-x;
+ const cp=clampPos(c.M,x,y);
+ const f=formOf(c.M,c.ed?c.U.draft.f:current().form.key),p0=f.players.find(q=>q.id===drag.pid);
+ if(Math.abs(cp[0]-p0.x)<0.05&&Math.abs(cp[1]-p0.y)<0.05)delete c.U.al[drag.pid];else c.U.al[drag.pid]=cp;
+ const n=currentShown();drag.svg.innerHTML=fieldInner(n.M,n.shown.fm,n.shown.main,n.shown.extras,c.U.hi,true,true,drag.pid);
+},{passive:false});
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const moved=drag.moved;drag=null;
+ if(!moved&&touchTap&&e.type==="pointerup"&&e.pointerType==="touch"){const h=touchTap;touchTap=null;h.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));return;}touchTap=null;
+ if(moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},350);U_().dragId=null;render();}}
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+document.addEventListener("touchstart",e=>{const h=e.target.closest&&e.target.closest("[data-drag]");if(h&&e.cancelable){e.preventDefault();touchTap=h;}},{passive:false});
+document.addEventListener("touchmove",e=>{if(drag&&e.cancelable)e.preventDefault();},{passive:false});
+document.addEventListener("click",e=>{if(suppressClick&&e.target.closest&&e.target.closest("svg[data-field]")){e.stopPropagation();e.preventDefault();suppressClick=false;return;}},true);
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||el.disabled)return;act(el.getAttribute("data-act"),el);});
 document.addEventListener("change",e=>{const el=e.target;const k=el.getAttribute&&el.getAttribute("data-chg");if(!k)return;const M=M_(),U=U_(),B=book();const {concept}=current();toastMsg="";
  switch(k){
-  case "book":S.active[S.mode]=el.value;U.editing=false;U.editId=null;persist();break;
+  case "book":S.active[S.mode]=el.value;U.editing=false;U.editId=null;U.al={};persist();break;
   case "mine":U.mine=el.checked;break;
-  case "concept":Object.assign(U,{ck:el.value,fk:"",hi:-1,editing:false,editId:null,msg:""});break;
-  case "form":U.fk=el.value;U.hi=-1;break;
+  case "concept":Object.assign(U,{ck:el.value,fk:"",hi:-1,editing:false,editId:null,msg:"",al:{}});break;
+  case "form":U.fk=el.value;U.hi=-1;U.al={};break;
   case "dform":{const nf=formOf(M,el.value);const ids=skillIds(nf,M);
    const kept=U.draft.a.filter(x=>ids.includes(x.p)).map(x=>validFor(M,nf,x.p,x.r)?x:{...x,r:defaultFor(M,nf,x.p),x:!M.block});
-   U.draft={...U.draft,f:el.value,a:fillAssign(M,nf,kept)};U.hi=-1;break;}
+   U.draft={...U.draft,f:el.value,a:fillAssign(M,nf,kept)};U.al={};U.hi=-1;break;}
   case "flip":U.draft.flip=el.checked;U.hi=-1;break;
   case "route":U.draft.a=U.draft.a.map(x=>x.p===el.dataset.p?{...x,r:el.value,x:false}:x);U.hi=-1;break;
   case "fview":U.fview=el.value;break;
